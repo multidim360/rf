@@ -1,32 +1,42 @@
 # La Ruota
 
-## 1. Firebase
-1. In console.firebase.google.com crea un progetto, poi **Realtime Database**.
-2. Aggiungi un'app Web e copia la configurazione in `js/firebase-config.js`.
-3. In **Regole** incolla:
+## Indirizzi
+- Gioco (TV): https://multidim360.github.io/rf/
+- Prova TV + 3 giocatori: https://multidim360.github.io/rf/?test
+- Admin tabelloni: https://multidim360.github.io/rf/?admin
+
+## GitHub
+1. Add file > Upload files: trascina tutto il contenuto dello zip (file e cartelle), poi Commit changes.
+2. Settings > Pages > Deploy from a branch > main > /(root) > Save.
+
+## Firebase (progetto ruotafortuna-12ea9)
+1. Authentication > Inizia > Metodo di accesso > Email/Password > Abilita.
+2. Authentication > Utenti > Aggiungi utente: email `admin@ruota.app`, password a scelta (almeno 6 caratteri).
+3. Copia l'UID dell'utente (colonna "UID utente").
+4. Realtime Database > Regole: incolla, sostituisci IL_TUO_UID e premi Pubblica.
 
 ```json
-{ "rules": { "rooms": { "$code": { ".read": true, ".write": "$code.length === 6" } } } }
+{
+  "rules": {
+    "rooms": {
+      "$code": { ".read": true, ".write": "$code.length === 6" }
+    },
+    "categories": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'IL_TUO_UID'"
+    }
+  }
+}
 ```
 
-Sono regole di prova: chi conosce il codice stanza può leggere e scrivere quella stanza.
-Vanno bene tra amici, non per premi o gare ufficiali.
+La configurazione web e gia in `js/firebase-config.js`.
+Chi conosce il codice stanza puo modificare quella partita, e le categorie (soluzioni comprese) sono leggibili.
 
-## 2. Categorie
-Apri `editor.html`, scarica il JSON, copialo in `categories/` e aggiorna `categories/index.json`.
-
-## 3. GitHub Pages
-Carica il contenuto della cartella nel repository, poi Settings > Pages > Deploy from a branch > main / root.
-La TV apre `index.html`; i telefoni usano il QR.
-
-## Modalità test
-Apri `index.html?test`: TV e 3 giocatori in un’unica pagina, senza usare Firebase.
-
-## Prova in locale
-`python3 -m http.server` e apri http://localhost:8000. Senza configurazione Firebase
-i giocatori si simulano in altre schede dello stesso browser.
+## Tabelloni
+Da `?admin`: accedi, compila, premi "Salva online" e ricarica la pagina TV.
+In alternativa scarica il JSON, mettilo in `categories/` e aggiorna `categories/index.json`.
 
 ## Regole di gioco
-- Tabellone: 4 righe da 14 caselle.
-- La soluzione vale i punti del tabellone (minimo 1000).
-- BANCAROTTA azzera solo i punti del tabellone. Il jolly salva da un errore, PASSA o BANCAROTTA.
+- Ruota di 24 spicchi con 3 spazi ciascuno; lo specchio e BANCAROTTA / RADDOPPIA / BANCAROTTA.
+- Il Jolly salva da un errore, PASSA o BANCAROTTA; dopo la presa lo spicchio vale 100.
+- La soluzione incassa i punti del tabellone (minimo 1000); BANCAROTTA azzera solo quelli.

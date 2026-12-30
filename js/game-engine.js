@@ -1,7 +1,8 @@
 // Regole condivise e accesso ai dati (Firebase oppure mock locale)
 const RF = (() => {
   const VOWELS = 'AEIOU', CONS = 'BCDFGHJKLMNPQRSTVWXYZ', COLS = 14, ROWS = 4;
-  const SEGMENTS = [300,500,'PASSA',400,700,'x2',600,'BANCAROTTA',350,800,'JOLLY',450,1000,'PASSA',550,900];
+  // 24 spicchi in senso orario, ciascuno di 3 spazi; lo "specchio" ha valori diversi nei 3 spazi
+  const SEGMENTS = ['BANCAROTTA',1000,200,700,'JOLLY',900,'PASSA',800,400,100,500,300,['BANCAROTTA','x2','BANCAROTTA'],800,200,900,300,500,'PASSA',400,200,700,100,500];
   const upper = s => String(s||'').toLocaleUpperCase('it').replace(/[’‘`´]/g,"'").replace(/_/g,' ').replace(/\s+/g,' ').trim();
   const base = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const key = s => base(upper(s)).replace(/[^A-Z0-9]/g,'');
@@ -22,14 +23,16 @@ const RF = (() => {
   function drawBoard(el, masked){
     const lines = layout(masked) || [];
     while (lines.length < ROWS) lines.length % 2 ? lines.push('') : lines.unshift('');
-    const chars = lines.flatMap(l => (' '.repeat(Math.floor((COLS-l.length)/2))+l).padEnd(COLS).split(''));
+    const pad = ' '.repeat(Math.floor((COLS - Math.max(...lines.map(l => l.length)))/2));
+    const chars = lines.flatMap(l => (l ? pad+l : '').padEnd(COLS).split(''));
     if (el.children.length !== chars.length) el.innerHTML = '<div class="cell"><b></b></div>'.repeat(chars.length);
     chars.forEach((c,i) => {
       const cell = el.children[i];
       if (cell.dataset.c === c) return;
       const reveal = cell.dataset.c === '_' && c !== '_';
       cell.dataset.c = c;
-      cell.className = 'cell' + (c !== ' ' ? ' on' : '') + (reveal ? ' flip' : '');
+      const corner = c === ' ' && [0, COLS-1, COLS*(ROWS-1), COLS*ROWS-1].includes(i);
+      cell.className = 'cell' + (c !== ' ' ? ' on' : '') + (reveal ? ' flip' : '') + (corner ? ' corner' : '');
       cell.firstChild.textContent = c === '_' ? '' : c;
     });
   }

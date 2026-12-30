@@ -1,6 +1,7 @@
 // index.html?test mostra TV e 3 giocatori; altrimenti avvia la TV normale
 (() => {
   const q = new URLSearchParams(location.search);
+  if (q.has('admin')) return location.replace('editor.html');
   if (!q.has('test') || q.has('p')) {
     const s = document.createElement('script'); s.src = 'js/tv.js'; document.body.append(s);
     return;

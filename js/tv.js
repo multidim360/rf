@@ -9,9 +9,13 @@ async function loadCats(){
   try {
     const json = async f => { const r = await fetch('categories/'+f, {cache:'no-store'}); if (!r.ok) throw Error(f+' non trovato'); return r.json(); };
     for (const f of await json('index.json')) {
-      const c = await json(f);
+      cats.push(await json(f));
+    }
+    // Le categorie salvate online sostituiscono quelle con lo stesso nome
+    const online = RF.mock ? null : await net.get('categories').catch(() => null);
+    for (const c of Object.values(online || {})) cats = [...cats.filter(x => x.category !== c.category), c];
+    for (const c of cats) {
       c.boards = c.boards.map(b => ({category:c.category, title:b.title, hint:b.hint||'', phrase:RF.upper(b.phrase)})).filter(b => b.phrase && RF.layout(b.phrase));
-      cats.push(c);
     }
     $('cats').innerHTML = cats.map((c,i) => `<label><input type="checkbox" value="${i}" checked> ${esc(c.category)} (${c.boards.length})</label>`).join('');
   } catch(e) { $('error').textContent = 'Categorie non caricate: ' + e.message + '. Usa un server web o GitHub Pages, non file://'; }
@@ -67,7 +71,7 @@ function miss(why){
 }
 function loadBoard(){
   const b = H.boards[H.S.idx];
-  Object.assign(H.S, {used:'', wrong:'', category:b.category, title:b.title, hint:b.hint, mask:RF.mask(b.phrase,''), round:{p1:0,p2:0,p3:0}, nextAt:0});
+  Object.assign(H.S, {used:'', wrong:'', category:b.category, title:b.title, hint:b.hint, mask:RF.mask(b.phrase,''), round:{p1:0,p2:0,p3:0}, nextAt:0, jollyTaken:false});
   phase('IDLE', `Nuovo tabellone. Inizia ${nameOf(H.S.turn)}.`);
 }
 function solved(){
@@ -95,7 +99,8 @@ function act(a){
   if (a.type === 'pass' && ['IDLE','PICK_CONSONANT','PICK_VOWEL','GUESSING'].includes(S.phase)) next(`${nameOf(S.turn)} passa.`);
   else if (a.type === 'spin' && S.phase === 'IDLE' && RF.left(phrase, [...RF.CONS].filter(l => !S.used.includes(l)))) {
     const i = Math.random()*RF.SEGMENTS.length|0;
-    S.seg = i; S.angle = Math.ceil(S.angle/360)*360 + 1800 - (i+.5)*360/RF.SEGMENTS.length;
+    const j = Math.random()*3|0;
+    S.seg = i; S.slot = j; S.angle = Math.ceil(S.angle/360)*360 + 1800 - (i+(j+.5)/3)*360/RF.SEGMENTS.length;
     phase('SPINNING', 'La ruota gira…'); S.spinEnd = Date.now()+4200;
   }
   else if (a.type === 'vowel' && S.phase === 'IDLE' && S.round[k] >= S.cost) phase('PICK_VOWEL', 'Scelta della vocale…');
@@ -118,10 +123,13 @@ function act(a){
 }
 
 function spinResult(){
-  const S = H.S, k = 'p'+S.turn, v = RF.SEGMENTS[S.seg];
+  const S = H.S, k = 'p'+S.turn;
+  let v = [RF.SEGMENTS[S.seg]].flat();
+  v = v[S.slot] ?? v[0];
+  if (v === 'JOLLY' && S.jollyTaken) v = 100;
   if (v === 'PASSA') miss('PASSA.');
   else if (v === 'BANCAROTTA') { if (!S.jolly[k]) S.round[k] = 0; miss('BANCAROTTA.'); }
-  else if (v === 'JOLLY') { S.jolly[k]++; phase('IDLE', 'JOLLY conquistato! Gioca ancora.'); }
+  else if (v === 'JOLLY') { S.jolly[k]++; S.jollyTaken = true; phase('IDLE', 'JOLLY conquistato! Gioca ancora.'); }
   else if (v === 'x2') { S.round[k] *= 2; phase('IDLE', 'Punti del tabellone raddoppiati!'); }
   else { S.value = v; phase('PICK_CONSONANT', `${v} punti a lettera: scegli una consonante.`); }
 }
@@ -168,10 +176,32 @@ document.addEventListener('click', e => {
   publish();
 });
 
-function drawWheel(){
-  const n = RF.SEGMENTS.length, a = 2*Math.PI/n, pt = (r,t) => `${r*Math.sin(t)},${-r*Math.cos(t)}`;
-  const color = v => ({PASSA:'#ffffff',BANCAROTTA:'#000000',JOLLY:'#0e8a6d',x2:'#ff5470'})[v];
-  $('wheel').innerHTML = RF.SEGMENTS.map((v,i) => `<path d="M0,0L${pt(100,i*a)}A100,100 0 0 1 ${pt(100,(i+1)*a)}Z" fill="${color(v) || ['#ffc93c','#ff8a3c','#4cc9f0','#b388ff'][i%4]}"/><text transform="rotate(${(i+.5)*360/n-90})" x="95" y="3" text-anchor="end" font-size="${v==='BANCAROTTA'?7:10}" font-weight="900" fill="${v==='BANCAROTTA'?'#fff':'#111'}">${v}</text>`).join('') + '<circle r="14" fill="#1b1150"/>';
+let drawn = null;
+function drawWheel(taken = false){
+  if (drawn === taken) return;
+  drawn = taken;
+  const a = 360/RF.SEGMENTS.length, pt = (r,d) => `${r*Math.sin(d*Math.PI/180)},${-r*Math.cos(d*Math.PI/180)}`;
+  const arc = (from,to,fill) => `<path d="M0,0L${pt(100,from)}A100,100 0 0 1 ${pt(100,to)}Z" fill="${fill}"/>`;
+  // lettere impilate dal bordo verso il centro
+  const word = (w,size,step,fill,x=0) => [...String(w)].map((c,i) => `<text x="${x}" y="${-96+size*.8+i*step}" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="${size}" fill="${fill}" stroke="#061044" stroke-width="${size > 8 ? 2 : 0}" paint-order="stroke">${c}</text>`).join('');
+  const purple = [2,7,13,19], blue = ['#1234b8','#1c55d6','#0d2492'];
+  let out = '<defs><linearGradient id="mille" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b2bd6"/><stop offset=".35" stop-color="#ff8a2a"/><stop offset=".6" stop-color="#7ddc2f"/><stop offset="1" stop-color="#d8ff8a"/></linearGradient></defs>';
+  RF.SEGMENTS.forEach((seg,i) => {
+    const from = i*a, mid = from+a/2, turn = body => `<g transform="rotate(${mid})">${body}</g>`;
+    const v = seg === 'JOLLY' && taken ? 100 : seg;
+    if (Array.isArray(v)) {
+      v.forEach((part,j) => {
+        const f = from+j*a/3, x2 = part === 'x2';
+        out += arc(f, f+a/3, x2 ? '#e8e8f0' : '#000') + `<g transform="rotate(${f+a/6})">${word(x2 ? 'RADDOPPIA' : 'BANCAROTTA', 5, x2 ? 6.6 : 6, x2 ? '#111' : '#fff')}</g>`;
+      });
+    } else if (v === 'BANCAROTTA') out += arc(from,from+a,'#050505') + turn(word(v,8.5,6.8,'#fff'));
+    else if (v === 'PASSA') out += arc(from,from+a,'#f4f4f4') + turn(word(v,13,13,'#222'));
+    else out += arc(from,from+a, v === 1000 ? 'url(#mille)' : purple.includes(i) ? '#6a25c8' : blue[i%3]) + turn(v === 'JOLLY'
+      ? '<rect x="-9" y="-95" width="18" height="26" rx="3" fill="#fff"/><path d="M-7,-78L-6,-90L-2,-83L0,-92L2,-83L6,-90L7,-78Z" fill="#d81b7a"/><circle cx="-6" cy="-90" r="1.6" fill="#ffd800"/><circle cy="-92" r="1.6" fill="#ffd800"/><circle cx="6" cy="-90" r="1.6" fill="#ffd800"/><text y="-72" text-anchor="middle" font-size="5" font-weight="900" fill="#111">JOLLY</text>' + `<g transform="translate(0,28)">${word(100,11,11,'#ffd800')}</g>`
+      : word(v,14,15,'#ffd800'));
+  });
+  for (let i = 0; i < RF.SEGMENTS.length*3; i++) out += `<circle cx="0" cy="-101" r="${i%3 ? .9 : 1.6}" fill="#fff" transform="rotate(${i*a/3})"/>`;
+  $('wheel').innerHTML = out + '<circle r="101" fill="none" stroke="#cfd6ff" stroke-width="1.5"/><circle r="31" fill="#1a1c55" stroke="#000" stroke-width="2"/>';
 }
 
 function render(){
@@ -189,6 +219,7 @@ function render(){
   $('msg').textContent = S.paused ? 'In pausa' : S.msg;
   $('letters').textContent = `Chiamate: ${[...S.used].join(' ')||'nessuna'} | Errate: ${[...S.wrong].join(' ')||'nessuna'}`;
   $('pause').textContent = S.paused ? 'Riprendi' : 'Pausa';
+  drawWheel(!!S.jollyTaken);
   $('wheel').style.transform = `rotate(${S.angle}deg)`;
   const ids = Object.keys(players).sort((a,b) => S.phase === 'FINISHED' ? S.score[b]-S.score[a] : a.localeCompare(b));
   $('scores').innerHTML = ids.map(k => `<div class="box player ${k === 'p'+S.turn && S.phase !== 'FINISHED' ? 'active' : ''}">${esc(players[k].name)}${players[k].online ? '' : ' (disconnesso)'}<div class="big">${S.score[k]}</div>tabellone: ${S.round[k]}${S.jolly[k] ? ' | jolly '+S.jolly[k] : ''}</div>`).join('');
