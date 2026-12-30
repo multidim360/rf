@@ -1,0 +1,20 @@
+{
+  "category": "Proverbi",
+  "boards": [
+    {
+      "title": "Proverbio",
+      "phrase": "CHI DORME NON PIGLIA PESCI",
+      "hint": "Pigrizia"
+    },
+    {
+      "title": "Proverbio",
+      "phrase": "L'UNIONE FA LA FORZA",
+      "hint": "Insieme"
+    },
+    {
+      "title": "Proverbio",
+      "phrase": "MEGLIO TARDI CHE MAI",
+      "hint": "Puntualità"
+    }
+  ]
+}

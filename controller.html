@@ -1,0 +1,22 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>La Ruota - Giocatore</title><link rel="stylesheet" href="css/style.css"></head><body>
+<form id="join" class="box">
+  <h1>Entra in partita</h1>
+  <p><input id="name" placeholder="Nome giocatore o squadra" maxlength="18" required></p>
+  <p><input id="room" placeholder="Codice stanza" maxlength="6" required autocapitalize="characters"></p>
+  <button>Entra</button><p id="error" class="err"></p>
+</form>
+<section id="play" hidden>
+  <h2 id="me"></h2><button id="rename">Cambia nome</button>
+  <p id="status" class="big" aria-live="polite"></p><p id="feedback"></p>
+  <div id="turn">
+    <div id="main" class="row"><button data-a="spin">Gira la ruota</button><button data-a="vowel">Compra vocale</button><button data-a="guess">Dai la soluzione</button></div>
+    <div id="keys" class="keys"></div>
+    <form id="solve"><input id="answer" placeholder="La tua soluzione" autocomplete="off"> <button>Invia</button></form>
+    <p><button data-a="pass">Passo</button></p>
+  </div>
+</section>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/game-engine.js"></script>
+<script src="js/controller.js"></script></body></html>

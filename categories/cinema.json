@@ -1,0 +1,20 @@
+{
+  "category": "Cinema",
+  "boards": [
+    {
+      "title": "Film italiano",
+      "phrase": "LA VITA È BELLA",
+      "hint": "Benigni"
+    },
+    {
+      "title": "Battuta",
+      "phrase": "DOMANI È UN ALTRO GIORNO",
+      "hint": "Via col vento"
+    },
+    {
+      "title": "Film",
+      "phrase": "NUOVO CINEMA PARADISO",
+      "hint": "Tornatore"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "category": "Geografia",
+  "boards": [
+    {
+      "title": "Monumento",
+      "phrase": "LA TORRE DI PISA",
+      "hint": "Pende"
+    },
+    {
+      "title": "Isola",
+      "phrase": "LA SICILIA E L'ETNA",
+      "hint": "Vulcano"
+    },
+    {
+      "title": "Fiume",
+      "phrase": "IL PO ATTRAVERSA TORINO",
+      "hint": "Il più lungo d'Italia"
+    }
+  ]
+}

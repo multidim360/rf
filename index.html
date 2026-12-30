@@ -1,0 +1,35 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>La Ruota - TV</title><link rel="stylesheet" href="css/style.css"></head><body>
+<section id="setup">
+  <h1>La Ruota</h1>
+  <div class="box"><h2>Categorie</h2><div id="cats" class="row">Caricamento…</div></div>
+  <div class="box row">
+    <label>Tabelloni <input id="nBoards" type="number" min="1" value="3"></label>
+    <label>Partita, minuti (0 = libera) <input id="gameMin" type="number" min="0" value="0"></label>
+    <label>Turno, secondi (0 = libero) <input id="turnSec" type="number" min="0" value="30"></label>
+    <label>Costo vocale <input id="cost" type="number" min="0" value="250"></label>
+  </div>
+  <button id="create">Crea partita</button> <button id="resume" hidden>Riprendi la partita salvata</button>
+  <p id="error" class="err"></p><p><a href="?test" style="color:#ffc93c">Modalità test (TV e 3 giocatori)</a></p>
+</section>
+<section id="lobby" hidden>
+  <h1>Stanza <span id="code" class="big"></span></h1>
+  <div class="row"><div id="qr"></div><div class="grow"><p>Inquadra il QR oppure apri</p><p><a id="link" target="_blank" style="color:#ffc93c"></a></p><p id="mockNote" class="err" hidden>Prova locale: apri il link in altre schede di questo browser. Per gli smartphone configura Firebase.</p></div></div>
+  <div id="slots" class="row"></div>
+  <button id="start" disabled>Inizia a giocare</button> <button data-cmd="reset">Annulla</button>
+</section>
+<section id="game" hidden>
+  <div class="row"><h2 id="progress" class="grow"></h2><span id="timers" class="big"></span></div>
+  <h2 id="title"></h2><p id="hint"></p>
+  <div class="row" style="align-items:flex-start">
+    <div style="flex:2;min-width:300px"><div id="board" class="board"></div><p id="msg" class="big" aria-live="polite"></p><p id="letters"></p></div>
+    <div class="grow"><div class="wheelbox"><svg id="wheel" viewBox="-102 -102 204 204"></svg></div></div>
+  </div>
+  <div id="scores" class="row"></div>
+  <div class="row"><button data-cmd="pause" id="pause">Pausa</button><button data-cmd="skip">Salta tabellone</button><button data-cmd="end">Termina partita</button><button data-cmd="reset">Reset</button></div>
+</section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/game-engine.js"></script>
+<script src="js/test.js"></script></body></html>

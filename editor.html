@@ -1,0 +1,13 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>La Ruota - Editor</title><link rel="stylesheet" href="css/style.css"></head><body>
+<h1>Editor categorie</h1>
+<div class="box row"><label>Categoria <input id="category"></label><label>Importa .json <input id="import" type="file" accept=".json"></label></div>
+<div class="row" style="align-items:flex-start">
+  <div class="grow"><div id="list"></div><button id="add">Aggiungi tabellone</button></div>
+  <div class="grow box"><h2>Anteprima</h2><p id="ptitle"></p><div id="preview" class="board"></div></div>
+</div>
+<div id="problems" class="box err"></div>
+<button id="download">Scarica categoria.json</button> <button id="copy">Copia JSON</button>
+<div class="box"><h2>categories/index.json</h2><p>Un file per riga. Importa l’indice esistente, poi aggiungi il file corrente.</p>
+<textarea id="index" rows="5" style="width:100%"></textarea>
+<div class="row"><input id="importIndex" type="file" accept=".json"><button id="addIndex">Aggiungi questo file</button><button id="exportIndex">Scarica index.json</button></div></div>
+<script>window.FIREBASE_CONFIG=null</script><script src="js/game-engine.js"></script><script src="js/editor.js"></script></body></html>
