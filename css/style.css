@@ -90,7 +90,7 @@ body.remote .editing{outline:5px dashed #35e06a}
 .versione{position:fixed;left:8px;bottom:6px;z-index:25;font-size:12px;color:var(--muted);background:#000a;padding:2px 8px;border-radius:6px;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.giro{animation:none}}
 /* TV in 16:9 */
-body.ingame{padding:0;overflow:auto}
+body.ingame{padding:0 0 70px;overflow:auto}
 body.ingame #game{position:absolute;width:1600px;min-height:900px;padding:8px 24px;font-size:20px;transform-origin:0 0}
 #game .scorebar{margin:4px 0}#game #progress{margin:0}
 #game .partial{padding:0;font-size:2em}#game .partial small{display:inline;margin-left:10px}
@@ -118,3 +118,15 @@ body.ingame #game{position:absolute;width:1600px;min-height:900px;padding:8px 24
 @keyframes brilla{to{filter:brightness(1.6)}}
 #mic.ascolta{background:#c4203a;animation:brilla .6s infinite alternate}
 @media (prefers-reduced-motion:reduce){.fx i,.fx b,.travaso{animation:none}}
+/* barra unica dei tasti TV */
+#toolbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;pointer-events:none}
+#regia,#vista{display:flex;flex-wrap:wrap;gap:8px;pointer-events:auto}#vista{margin-left:auto}
+#toolbar button{position:static;font-size:clamp(13px,1.25vw,22px);min-width:0;min-height:48px;padding:.4em .8em;color:#fff;background:#3b4a75;border-color:#7787b8}
+#toolbar #pause{background:#a86400;border-color:#ffc04d}
+#toolbar #pause.ripresa{background:#14804a;border-color:#57e39b}
+#toolbar #passTurn{background:#0b6f86;border-color:#52d6f2}
+#toolbar #hintBtn{background:#ffd400;border-color:#fff0a0;color:#161200}
+#toolbar [data-cmd=skip]{background:#5b32a8;border-color:#b697ff}
+#toolbar [data-cmd=end]{background:#b4451a;border-color:#ff9a6e}
+#toolbar [data-cmd=reset]{background:#a3162f;border-color:#ff7189}
+#toolbar button:hover:not(:disabled){filter:brightness(1.2)}

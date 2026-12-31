@@ -10,10 +10,11 @@
     document.body.classList.toggle('ingame', on);
     for (const id of ['home','setup','lobby']) if ($(id)) $(id).style.zoom = zoom;
     if (!on) return;
-    const h = Math.max(900, game.offsetHeight), s = Math.min(innerWidth/1600, innerHeight/h)*zoom;
+    const spazio = innerHeight - ($('toolbar')?.offsetHeight || 0);
+    const h = Math.max(900, game.offsetHeight), s = Math.min(innerWidth/1600, spazio/h)*zoom;
     game.style.transform = `scale(${s})`;
     game.style.left = Math.max(0, (innerWidth-1600*s)/2)+'px';
-    game.style.top = Math.max(0, (innerHeight-h*s)/2)+'px';
+    game.style.top = Math.max(0, (spazio-h*s)/2)+'px';
   }
   for (const [id,label,title,step] of [['zoomOut','−','Riduci',-.05],['zoomIn','+','Ingrandisci',.05]]) {
     const b = document.createElement('button'); b.id = id; b.textContent = label; b.title = b.ariaLabel = title;
