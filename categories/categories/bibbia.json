@@ -1,0 +1,155 @@
+{
+  "category": "Bibbia",
+  "boards": [
+    {
+      "title": "Episodi biblici",
+      "phrase": "L'ARCA DI NOÈ",
+      "hint": "La grande imbarcazione che salvò animali e famiglia dal diluvio"
+    },
+    {
+      "title": "Episodi biblici",
+      "phrase": "LA TORRE DI BABELE",
+      "hint": "L'ambiziosa costruzione che portò alla confusione delle lingue"
+    },
+    {
+      "title": "Episodi biblici",
+      "phrase": "L'ESODO DALL'EGITTO",
+      "hint": "La liberazione del popolo ebraico guidata da Mosè"
+    },
+    {
+      "title": "Episodi biblici",
+      "phrase": "IL PASSAGGIO DEL MAR ROSSO",
+      "hint": "Le acque che si aprono per far fuggire Israele"
+    },
+    {
+      "title": "Episodi biblici",
+      "phrase": "LA CADUTA DI GERICO",
+      "hint": "Le mura crollate al suono delle trombe e delle grida"
+    },
+    {
+      "title": "Episodi biblici",
+      "phrase": "GIONA E IL GRANDE PESCE",
+      "hint": "Tre giorni nel ventre dopo aver cercato di fuggire"
+    },
+    {
+      "title": "Episodi biblici",
+      "phrase": "DANIELE NELLA FOSSA DEI LEONI",
+      "hint": "Salvato dalla fede durante la notte tra le fiere"
+    },
+    {
+      "title": "Miracoli",
+      "phrase": "PANI E PESCI MOLTIPLICATI",
+      "hint": "Cinque pani e due pesci per sfamare una folla"
+    },
+    {
+      "title": "Miracoli",
+      "phrase": "CAMMINARE SULLE ACQUE",
+      "hint": "Gesù va incontro ai discepoli in mezzo alla tempesta"
+    },
+    {
+      "title": "Miracoli",
+      "phrase": "LA RESURREZIONE DI LAZZARO",
+      "hint": "Chiamato fuori dal sepolcro dopo quattro giorni"
+    },
+    {
+      "title": "Miracoli",
+      "phrase": "LA GUARIGIONE DEL CIECO NATO",
+      "hint": "Restituita la vista non solo agli occhi ma anche alla fede"
+    },
+    {
+      "title": "Miracoli",
+      "phrase": "LA PESCA MIRACOLOSA",
+      "hint": "Reti così piene da rischiare di spezzarsi"
+    },
+    {
+      "title": "Parabole di Gesù",
+      "phrase": "IL BUON SAMARITANO",
+      "hint": "Lo straniero che si ferma a curare il viandante ferito"
+    },
+    {
+      "title": "Parabole di Gesù",
+      "phrase": "IL SEMINATORE",
+      "hint": "Il seme cade su sentiero, rocce, rovi e terra buona"
+    },
+    {
+      "title": "Parabole di Gesù",
+      "phrase": "LA PECORELLA SMARRITA",
+      "hint": "Il pastore lascia il gregge per cercare quella persa"
+    },
+    {
+      "title": "Parabole di Gesù",
+      "phrase": "LE DIECI VERGINI",
+      "hint": "Lampade accese e olio di riserva nell'attesa dello sposo"
+    },
+    {
+      "title": "Parabole di Gesù",
+      "phrase": "I TALENTI",
+      "hint": "Monete affidate da far fruttare secondo le proprie capacità"
+    },
+    {
+      "title": "Personaggi biblici",
+      "phrase": "ABRAMO E SARA",
+      "hint": "I patriarchi della promessa in tarda età"
+    },
+    {
+      "title": "Personaggi biblici",
+      "phrase": "GIUSEPPE D'EGITTO",
+      "hint": "Venduto dai fratelli, diventa interprete di sogni e governatore"
+    },
+    {
+      "title": "Personaggi biblici",
+      "phrase": "RUT E NOEMI",
+      "hint": "Un legame di fedeltà che attraversa l'esilio e il lutto"
+    },
+    {
+      "title": "Personaggi biblici",
+      "phrase": "DAVIDE E GOLIA",
+      "hint": "Una fionda e una pietra contro il gigante filisteo"
+    },
+    {
+      "title": "Personaggi biblici",
+      "phrase": "RE SALOMONE",
+      "hint": "Celebre per la sapienza e per la costruzione del tempio"
+    },
+    {
+      "title": "Personaggi biblici",
+      "phrase": "ELIA SUL CARMELO",
+      "hint": "La sfida dei profeti e il fuoco dal cielo"
+    },
+    {
+      "title": "Personaggi biblici",
+      "phrase": "GIOVANNI BATTISTA",
+      "hint": "Precursore che battezza nel fiume Giordano"
+    },
+    {
+      "title": "Luoghi della Bibbia",
+      "phrase": "IL GIARDINO DELL'EDEN",
+      "hint": "L'origine dell'umanità tra i quattro fiumi"
+    },
+    {
+      "title": "Luoghi della Bibbia",
+      "phrase": "BETLEMME DI GIUDEA",
+      "hint": "Piccolo borgo legato alla nascita del Messia"
+    },
+    {
+      "title": "Luoghi della Bibbia",
+      "phrase": "IL FIUME GIORDANO",
+      "hint": "Il corso d'acqua attraversato da Giosuè e da Gesù"
+    },
+    {
+      "title": "Luoghi della Bibbia",
+      "phrase": "L'ORTO DEI GETSEMANI",
+      "hint": "L'uliveto della preghiera e dell'angoscia prima della passione"
+    },
+    {
+      "title": "Oggetti e simboli",
+      "phrase": "LE TAVOLE DELLA LEGGE",
+      "hint": "I Dieci Comandamenti incisi sulla pietra"
+    },
+    {
+      "title": "Detti e citazioni",
+      "phrase": "AMA IL PROSSIMO TUO",
+      "hint": "Il cuore del comandamento sintetizzato da Gesù"
+    }
+  ]
+}
