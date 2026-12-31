@@ -1,0 +1,113 @@
+{
+  "titolo_puntata": "La Ruota della Fortuna - Speciale Biblico",
+  "numero_giocatori": 3,
+  "rounds": [
+    {
+      "fase": "Round 1",
+      "formato": "Classico",
+      "categoria": "Episodi biblici",
+      "frase": "L'ARCA DI NOÈ",
+      "indizio": "La grande imbarcazione che salvò animali e famiglia dal diluvio",
+      "meccanica": "Ruota, consonanti, vocali; chi risolve incassa il parziale di manche."
+    },
+    {
+      "fase": "Round 2",
+      "formato": "Classico",
+      "categoria": "Luoghi della Bibbia",
+      "frase": "IL MONTE SINAI",
+      "indizio": "La vetta del deserto dove Mosè ricevette i Dieci Comandamenti",
+      "meccanica": "Ruota, consonanti, vocali; eventuali Jolly o protezioni restano attivi."
+    },
+    {
+      "fase": "Round 3",
+      "formato": "Classico",
+      "categoria": "Parabole di Gesù",
+      "frase": "IL FIGLIOL PRODIGO",
+      "indizio": "Il racconto del padre misericordioso che attende il figlio",
+      "meccanica": "Alternanza di premi, Passa e Bancarotta."
+    },
+    {
+      "fase": "Round 4",
+      "formato": "Classico",
+      "categoria": "Personaggi biblici",
+      "frase": "DAVIDE E GOLIA",
+      "indizio": "Una fionda e una pietra contro il gigante filisteo",
+      "meccanica": "Ruota, consonanti, vocali; spazio a bonus o raddoppi di regolamento."
+    },
+    {
+      "fase": "Round 5",
+      "formato": "Classico",
+      "categoria": "Miracoli",
+      "frase": "I PANI MOLTIPLICATI",
+      "indizio": "Cinque pani e due pesci per sfamare una folla",
+      "meccanica": "Ultima manche classica a valori pieni."
+    },
+    {
+      "fase": "Round 6",
+      "formato": "Express",
+      "categoria": "Detti e citazioni",
+      "frase": "NON DI SOLO PANE VIVE L'UOMO",
+      "indizio": "Una delle risposte di Gesù nel deserto",
+      "meccanica": "Ritmo serrato / senza giro lungo; bonus fisso a chi chiude per primo."
+    }
+  ],
+  "triplete": {
+    "tema_comune": "La Pasqua",
+    "formato": "Flash / prenotazione",
+    "tabelloni": [
+      {
+        "parte": "Triplete 1",
+        "categoria": "La cena",
+        "frase": "L'ULTIMA CENA",
+        "indizio": "L'incontro con gli apostoli prima della passione"
+      },
+      {
+        "parte": "Triplete 2",
+        "categoria": "Il luogo",
+        "frase": "IL SEPOLCRO VUOTO",
+        "indizio": "La scoperta delle donne all'alba del terzo giorno"
+      },
+      {
+        "parte": "Triplete 3",
+        "categoria": "L'annuncio",
+        "frase": "CRISTO È RISORTO",
+        "indizio": "Il cuore della festa pasquale"
+      }
+    ]
+  },
+  "ultimo_round": {
+    "fase": "Ultimo Round",
+    "formato": "Decisivo (3 giocatori)",
+    "categoria": "Oggetti e simboli",
+    "frase": "L'ARCA DELL'ALLEANZA",
+    "indizio": "Sacro cofano che custodiva le Tavole della Legge",
+    "meccanica": "Chiude la sfida a tre; chi risolve conquista il montepremi decisivo e va in finale."
+  },
+  "fase_finale": {
+    "nome": "La Ruota delle Meraviglie",
+    "tema_comune": "La via della salvezza",
+    "tabelloni": [
+      {
+        "parte": "Finale 1",
+        "categoria": "Promessa",
+        "frase": "TERRA PROMESSA",
+        "indizio": "La meta attesa dopo quarant'anni nel deserto",
+        "esito": "Sblocca la 1ª busta/opportunità."
+      },
+      {
+        "parte": "Finale 2",
+        "categoria": "Incontro",
+        "frase": "BUONA NOVELLA",
+        "indizio": "L'annuncio centrale del Vangelo",
+        "esito": "Sblocca la 2ª busta/opportunità."
+      },
+      {
+        "parte": "Finale 3",
+        "categoria": "Compimento",
+        "frase": "REGNO DEI CIELI",
+        "indizio": "L'orizzonte finale annunciato nelle parabole",
+        "esito": "Chiude il trittico; poi si aprono le buste."
+      }
+    ]
+  }
+}

@@ -6,7 +6,9 @@
     <label>Tabelloni <input id="nBoards" type="number" min="1" value="3"></label>
     <label>Partita, minuti (0 = libera) <input id="gameMin" type="number" min="0" value="0"></label>
     <label>Turno, secondi (0 = libero) <input id="turnSec" type="number" min="0" value="30"></label>
-    <label>Costo vocale <input id="cost" type="number" min="0" value="250"></label>
+    <label>Costo vocale (parziale) <input id="cost" type="number" min="0" value="500"></label>
+    <label>Bonus soluzione <input id="bonus" type="number" min="0" value="1000"></label>
+    <label>Indizi <select id="hints"><option value="none">Nessuno</option><option value="now">Subito visibile</option><option value="host">Dal conduttore</option><option value="time">Dopo 120 secondi</option><option value="half">A metà tabellone risolto</option><option value="pay">A pagamento (500 punti totali)</option></select></label>
   </div>
   <button id="create">Crea partita</button> <button id="resume" hidden>Riprendi la partita salvata</button>
   <p id="error" class="err"></p><p><a href="?test" style="color:#ffc93c">Modalità test (TV e 3 giocatori)</a></p>
@@ -18,13 +20,15 @@
   <button id="start" disabled>Inizia a giocare</button> <button data-cmd="reset">Annulla</button>
 </section>
 <section id="game" hidden>
+  <div id="totals" class="scorebar"></div>
   <div class="row"><h2 id="progress" class="grow"></h2><span id="timers" class="big"></span></div>
-    <div class="row" style="align-items:flex-start">
+    <div id="scores" class="scorebar"></div>
+  <div class="row" style="align-items:flex-start">
     <div style="flex:2;min-width:300px"><div class="stage"><div id="board" class="board"></div></div><div class="catbar"><h2 id="title"></h2><span id="hint"></span></div><p id="msg" class="big" aria-live="polite"></p><p id="letters"></p></div>
-    <div class="grow"><div class="wheelbox"><svg id="wheel" viewBox="-102 -102 204 204"></svg></div></div>
+    <div id="wheelview"><div class="wheelbox"><svg id="wheel" viewBox="-102 -102 204 204"></svg></div><div id="spinText" aria-live="polite"></div></div>
   </div>
-  <div id="scores" class="row"></div>
-  <div class="row"><button data-cmd="pause" id="pause">Pausa</button><button data-cmd="skip">Salta tabellone</button><button data-cmd="end">Termina partita</button><button data-cmd="reset">Reset</button></div>
+  
+  <div class="row"><button data-cmd="pause" id="pause">Pausa</button><button data-cmd="hint" id="hintBtn" hidden>Mostra indizio</button><button data-cmd="skip">Salta tabellone</button><button data-cmd="end">Termina partita</button><button data-cmd="reset">Reset</button></div>
 </section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>

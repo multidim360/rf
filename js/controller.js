@@ -58,16 +58,26 @@ function render(){
     return;
   }
   const k = 'p'+seat, p = S.phase, my = S.turn === seat && !S.paused && !['LOBBY','FINISHED','BOARD_SOLVED','SPINNING'].includes(p);
-  $('me').textContent = `${me.name}: ${S.score[k]} punti (tabellone ${S.round[k]})`;
+  $('me').textContent = `${me.name}: totale ${S.score[k]} | parziale ${S.round[k]}`;
   $('status').textContent = p === 'LOBBY' ? 'Sei dentro. Attendi l’inizio.' : S.paused ? 'In pausa' : p === 'FINISHED' ? 'Partita finita' : my ? 'Tocca a te!' : 'Attendi il tuo turno';
+  if (S.turn === seat && !S.paused) {
+    if (p === 'SPINNING') $('status').textContent = 'La ruota gira…';
+    if (p === 'PICK_CONSONANT') $('status').textContent = `${S.value} punti per lettera`;
+  }
   $('feedback').textContent = S.msg;
   $('turn').hidden = !my;
+  document.querySelector('[data-a=clue]').hidden = S.hintMode !== 'pay';
   const busy = sent === S.turnId, pick = /^PICK/.test(p);
-  $('main').hidden = p !== 'IDLE'; $('keys').hidden = !pick; $('solve').hidden = p !== 'GUESSING';
+  const out = String(S.out || '').includes(seat);
+  $('buzz').hidden = p !== 'BUZZ' || S.paused || out; $('buzz').disabled = busy;
+  if (p === 'BUZZ' && !S.paused) $('status').textContent = out ? 'Escluso da questo tabellone' : 'Prenotati!';
+  $('turn').hidden = !my || p === 'BUZZ';
+  document.querySelector('[data-a=pass]').hidden = p === 'ANSWER' || p === 'FINAL';
+  $('main').hidden = p !== 'IDLE'; $('keys').hidden = !pick; $('solve').hidden = !['GUESSING','ANSWER','FINAL'].includes(p);
   // La TV conosce la frase: il telefono controlla solo saldo e lettere gia usate
   document.querySelector('[data-a=vowel]').textContent = `Compra vocale (${S.cost})`;
   if (pick) $('keys').innerHTML = [...(p === 'PICK_VOWEL' ? RF.VOWELS : RF.CONS)].map(l => `<button data-l="${l}" ${S.used.includes(l) || busy ? 'disabled' : ''}>${l}</button>`).join('');
-  $('turn').querySelectorAll('[data-a],#solve button').forEach(b => b.disabled = busy || (b.dataset.a === 'vowel' && (S.round[k] < S.cost || [...RF.VOWELS].every(l => S.used.includes(l)))));
+  $('turn').querySelectorAll('[data-a],#solve button').forEach(b => b.disabled = busy || (b.dataset.a === 'clue' && (S.hintOn || S.score[k] < 500)) || (b.dataset.a === 'start' && (S.round[k] < 500 || S.initials)) || (b.dataset.a === 'vowel' && (S.round[k] < S.cost || [...RF.VOWELS].every(l => S.used.includes(l)))));
 }
 
 if (RF.test) net.on('testRoom', code => {

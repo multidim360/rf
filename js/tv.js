@@ -25,10 +25,12 @@ $('create').onclick = async () => {
   const pool = [...document.querySelectorAll('#cats :checked')].flatMap(x => cats[x.value].boards);
   if (!pool.length) return $('error').textContent = 'Scegli almeno una categoria.';
   for (let i = pool.length-1; i > 0; i--) { const j = Math.random()*(i+1)|0; [pool[i],pool[j]] = [pool[j],pool[i]]; }
-  const boards = pool.slice(0, Math.max(1, +$('nBoards').value || 1));
+  createGame(pool.slice(0, Math.max(1, +$('nBoards').value || 1)));
+};
+async function createGame(boards){
   const code = Array.from({length:6}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
-  H = {code, boards, opt:{game:+$('gameMin').value*60000, turn:+$('turnSec').value*1000, cost:+$('cost').value},
-    S:{phase:'LOBBY', turn:1, turnId:0, idx:0, total:boards.length, used:'', wrong:'', angle:0, cost:+$('cost').value,
+  H = {code, boards, opt:{game:+$('gameMin').value*60000, turn:+$('turnSec').value*1000, cost:+$('cost').value, bonus:+$('bonus').value, hints:$('hints').value},
+    S:{phase:'LOBBY', turn:1, turnId:0, idx:0, total:boards.length, hintMode:$('hints').value, out:'', buste:0, used:'', wrong:'', angle:0, cost:+$('cost').value,
        round:{p1:0,p2:0,p3:0}, score:{p1:0,p2:0,p3:0}, jolly:{p1:0,p2:0,p3:0}, value:0, msg:'', paused:false}};
   try { await publish(); open_(); if (RF.test) net.set('testRoom', code); } catch(e) { $('error').textContent = 'Firebase: ' + e.message; }
 };
@@ -69,19 +71,96 @@ function miss(why){
   const k = 'p'+H.S.turn;
   if (H.S.jolly[k]) { H.S.jolly[k]--; phase('IDLE', why+' Il jolly salva il turno!'); } else next(why);
 }
+// Scaletta: puntata completa a fasi
+function fromScaletta(j){
+  const make = (r, mode, stage, bonus = 0) => {
+    const phrase = RF.upper(r.frase);
+    if (!RF.layout(phrase)) throw Error('frase troppo lunga: ' + phrase);
+    return {mode, stage, bonus, phrase, category:r.categoria, title:r.categoria, hint:r.indizio || ''};
+  };
+  return [
+    ...j.rounds.map(r => r.formato === 'Express' ? make(r,'express',r.fase+' - Express',2000) : make(r,'classic',r.fase)),
+    ...(j.triplete?.tabelloni || []).map(r => make(r,'triplete',r.parte+' - '+j.triplete.tema_comune,1000)),
+    ...(j.ultimo_round ? [make(j.ultimo_round,'ultimo','Ultimo Round',5000)] : []),
+    ...(j.fase_finale?.tabelloni || []).map(r => make(r,'finale',j.fase_finale.nome+' - '+r.categoria))
+  ];
+}
+const box = document.createElement('div'); box.className = 'box';
+box.innerHTML = '<button id="bibbia" style="width:100%;min-height:80px;font-size:1.5em">▶ Gioca una partita completa</button><p>Speciale Biblico: 6 round, Triplete, Ultimo Round e finale.</p><div class="row"><label>Usa un’altra scaletta <input id="scaletta" type="file" accept=".json"></label></div>';
+$('nBoards').closest('.box').after(box);
+async function playScaletta(load){
+  try { await createGame(fromScaletta(await load())); } catch(e) { $('error').textContent = 'Scaletta non valida: ' + e.message; }
+}
+$('bibbia').onclick = () => playScaletta(async () => (await fetch('scalette/biblica.json', {cache:'no-store'})).json());
+$('scaletta').onchange = e => playScaletta(async () => JSON.parse(await e.target.files[0].text()));
+
+const isBuzz = m => m === 'express' || m === 'triplete';
+function noWinner(why){
+  H.S.mask = H.boards[H.S.idx].phrase;
+  phase('BOARD_SOLVED', why); H.S.nextAt = Date.now()+5000;
+}
+function buzzFail(why){
+  const S = H.S; S.out += S.turn;
+  if (Object.keys(players).every(k => S.out.includes(k.slice(1)))) return noWinner('Nessuno ha indovinato.');
+  phase('BUZZ', why + ' Gli altri possono prenotarsi.'); S.revealAt = Date.now()+1500; S.turnEnd = S.mask.includes('_') ? 0 : Date.now()+8000;
+}
+function reveal(){
+  const S = H.S, phrase = H.boards[S.idx].phrase;
+  const hidden = [...phrase].filter((c,i) => S.mask[i] === '_').map(RF.base);
+  S.revealAt = Date.now() + (S.phase === 'FINAL' ? 4000 : 1500);
+  // in finale si scopre al massimo una parte delle lettere
+  if (S.phase === 'FINAL' && hidden.length <= phrase.length*.4) return;
+  if (!hidden.length) return;
+  S.used += hidden[Math.random()*hidden.length|0];
+  S.mask = RF.mask(phrase, S.used, S.initials);
+  if (S.phase === 'BUZZ' && !S.mask.includes('_')) S.turnEnd = Date.now()+8000;
+}
+
+function showHint(){
+  const S = H.S; S.hintOn = true; S.hint = H.boards[S.idx].hint || 'Nessun indizio per questo tabellone.';
+}
+// indizio automatico: a tempo o a metà delle lettere scoperte
+function hintDue(){
+  const S = H.S;
+  if (S.hintOn || S.phase === 'BOARD_SOLVED') return false;
+  if (H.opt.hints === 'time') return Date.now() >= S.hintAt;
+  const letters = (RF.base(H.boards[S.idx].phrase).match(/[A-Z]/g) || []).length;
+  return H.opt.hints === 'half' && S.mask.split('_').length-1 <= letters/2;
+}
+
 function loadBoard(){
   const b = H.boards[H.S.idx];
-  Object.assign(H.S, {used:'', wrong:'', category:b.category, title:b.title, hint:b.hint, mask:RF.mask(b.phrase,''), round:{p1:0,p2:0,p3:0}, nextAt:0, jollyTaken:false});
-  phase('IDLE', `Nuovo tabellone. Inizia ${nameOf(H.S.turn)}.`);
+  Object.assign(H.S, {used:'', wrong:'', category:b.category, title:b.title, hint:'', hintOn:false, hintAt:H.opt.hints === 'time' ? Date.now()+120000 : 0, mask:RF.mask(b.phrase,''), round:{p1:0,p2:0,p3:0}, nextAt:0, jollyTaken:false, initials:false});
+  if (H.opt.hints === 'now') showHint();
+  const S = H.S; Object.assign(S, {mode:b.mode || 'classic', stage:b.stage || '', out:''});
+  if (isBuzz(S.mode)) { phase('BUZZ', 'Prenotati appena sai la soluzione!'); S.revealAt = Date.now()+2000; }
+  else if (S.mode === 'finale') {
+    H.finalist ||= +Object.keys(players).sort((x,y) => S.score[y]-S.score[x])[0].slice(1);
+    S.turn = H.finalist; phase('FINAL', `Finale: ${nameOf(S.turn)} ha 45 secondi.`);
+    S.turnEnd = Date.now()+45000; S.revealAt = Date.now()+3000;
+  }
+  else phase('IDLE', `Nuovo tabellone. Inizia ${nameOf(S.turn)}.`);
 }
 function solved(){
-  const S = H.S, k = 'p'+S.turn, win = Math.max(1000, S.round[k]);
+  const S = H.S, k = 'p'+S.turn, b = H.boards[S.idx];
+  if (S.mode === 'finale') {
+    S.buste++; S.mask = b.phrase; phase('BOARD_SOLVED', 'Esatto! Busta sbloccata.'); S.nextAt = Date.now()+5000; return;
+  }
+  const bonus = isBuzz(S.mode) || S.mode === 'ultimo' ? b.bonus : H.opt.bonus, partial = S.round[k], win = bonus + partial;
+  if (S.mode === 'ultimo') H.finalist = S.turn;
   S.score[k] += win; S.mask = H.boards[S.idx].phrase;
-  phase('BOARD_SOLVED', `${nameOf(S.turn)} risolve e vince ${win} punti!`);
+  phase('BOARD_SOLVED', `${nameOf(S.turn)} risolve! Bonus ${bonus} + parziale ${partial} = ${win} punti.`);
+  S.round = {p1:0,p2:0,p3:0};
   S.nextAt = Date.now()+6000;
 }
 function advance(){
-  if (++H.S.idx >= H.boards.length) return finish();
+  if (++H.S.idx >= H.boards.length) {
+    const S = H.S, envelopes = [2000,5000,10000].sort(() => Math.random()-.5).slice(0, S.buste);
+    if (H.finalist && envelopes.length) S.score['p'+H.finalist] += envelopes.reduce((a,b) => a+b, 0);
+    finish();
+    if (envelopes.length) S.msg = `Buste aperte: ${envelopes.join(' + ')} punti. ${S.msg}`;
+    return;
+  }
   H.S.turn = H.S.idx % 3 + 1;
   if (!players['p'+H.S.turn]) H.S.turn = +Object.keys(players).sort()[0].slice(1);
   loadBoard();
@@ -94,6 +173,11 @@ function finish(){
 
 function act(a){
   const S = H.S, k = 'p'+S.turn;
+  if (a.type === 'buzz') {
+    if (S.paused || S.phase !== 'BUZZ' || a.turnId !== S.turnId || a.id !== players['p'+a.seat]?.id || S.out.includes(a.seat)) return;
+    S.turn = a.seat; phase('ANSWER', `${nameOf(a.seat)} si è prenotato!`); S.turnEnd = Date.now()+15000;
+    return publish();
+  }
   if (S.paused || a.seat !== S.turn || a.id !== players[k]?.id || a.turnId !== S.turnId) return;
   const phrase = H.boards[S.idx].phrase;
   if (a.type === 'pass' && ['IDLE','PICK_CONSONANT','PICK_VOWEL','GUESSING'].includes(S.phase)) next(`${nameOf(S.turn)} passa.`);
@@ -101,22 +185,36 @@ function act(a){
     const i = Math.random()*RF.SEGMENTS.length|0;
     const j = Math.random()*3|0;
     S.seg = i; S.slot = j; S.angle = Math.ceil(S.angle/360)*360 + 1800 - (i+(j+.5)/3)*360/RF.SEGMENTS.length;
-    phase('SPINNING', 'La ruota gira…'); S.spinEnd = Date.now()+4200;
+    phase('SPINNING', 'La ruota gira…'); S.spinEnd = Date.now()+7000; // 4 s di giro + 3 s sul risultato
   }
   else if (a.type === 'vowel' && S.phase === 'IDLE' && S.round[k] >= S.cost) phase('PICK_VOWEL', 'Scelta della vocale…');
+  else if (a.type === 'start' && S.phase === 'IDLE' && !S.initials && S.round[k] >= 500) {
+    S.round[k] -= 500; S.initials = true; S.mask = RF.mask(phrase, S.used, true);
+    if (!S.mask.includes('_')) solved();
+    else phase('IDLE', `${nameOf(S.turn)} chiede l’inizio.`);
+  }
+  else if (a.type === 'clue' && S.phase === 'IDLE' && H.opt.hints === 'pay' && !S.hintOn && S.score[k] >= 500) {
+    S.score[k] -= 500; showHint(); phase('IDLE', `${nameOf(S.turn)} compra l’indizio.`);
+  }
   else if (a.type === 'guess' && S.phase === 'IDLE') phase('GUESSING', `${nameOf(S.turn)} prova la soluzione…`);
   else if (a.type === 'letter' && /^PICK/.test(S.phase)) {
     const vowel = S.phase === 'PICK_VOWEL', l = a.value;
     if (typeof l !== 'string' || l.length !== 1 || !(vowel ? RF.VOWELS : RF.CONS).includes(l) || S.used.includes(l)) return;
-    const n = RF.count(phrase, l);
-    S.used += l; S.mask = RF.mask(phrase, S.used);
+    const found = RF.count(phrase, l), hidden = S.mask.split('_').length;
+    S.used += l; S.mask = RF.mask(phrase, S.used, S.initials);
+    const n = hidden - S.mask.split('_').length;
     if (vowel) S.round[k] -= S.cost; else S.round[k] += S.value*n;
-    if (!n) { S.wrong += l; miss(`${l}: lettera assente.`); }
+    if (!found) { S.wrong += l; miss(`${l}: lettera assente.`); }
     else if (!S.mask.includes('_')) solved();
     else phase('IDLE', `${n} ${l} ${n > 1 ? 'trovate' : 'trovata'}!`);
   }
   else if (a.type === 'solve' && S.phase === 'GUESSING') {
     if (RF.key(a.value) === RF.key(phrase)) solved(); else miss('Soluzione errata.');
+  }
+  else if (a.type === 'solve' && (S.phase === 'ANSWER' || S.phase === 'FINAL')) {
+    if (RF.key(a.value) === RF.key(phrase)) solved();
+    else if (S.phase === 'ANSWER') buzzFail('Soluzione errata.');
+    else { S.msg = 'Soluzione errata, riprova.'; S.turnId++; }
   }
   else return;
   publish();
@@ -138,15 +236,28 @@ function tick(){
   const S = H.S, now = Date.now();
   if (S.paused || S.phase === 'LOBBY' || S.phase === 'FINISHED') return;
   if (S.gameEnd && now >= S.gameEnd) finish();
+  else if (hintDue()) showHint();
   else if (S.phase === 'SPINNING' && now >= S.spinEnd) spinResult();
   else if (S.phase === 'BOARD_SOLVED' && now >= S.nextAt) advance();
-  else if (S.turnEnd && now >= S.turnEnd) next('Tempo scaduto.');
+  else if (S.turnEnd && now >= S.turnEnd) {
+    if (S.phase === 'ANSWER') buzzFail('Tempo scaduto.');
+    else if (S.phase === 'BUZZ' || S.phase === 'FINAL') noWinner('Tempo scaduto.');
+    else next('Tempo scaduto.');
+  }
+  else if ((S.phase === 'BUZZ' || S.phase === 'FINAL') && now >= S.revealAt) reveal();
   else return timers();
   publish();
 }
 function timers(){
   const S = H.S, ref = S.paused ? S.pausedAt : Date.now(), sec = t => Math.max(0, Math.ceil((t-ref)/1000));
   const g = sec(S.gameEnd);
+  // a ruota ferma mostra il risultato
+  let spin = '';
+  if (S.phase === 'SPINNING' && S.spinEnd-ref <= 3000) {
+    const seg = [RF.SEGMENTS[S.seg]].flat(), v = seg[S.slot] ?? seg[0], val = v === 'JOLLY' && S.jollyTaken ? 100 : v;
+    spin = typeof val === 'number' ? `${val} punti per lettera` : val === 'x2' ? 'RADDOPPIA' : val;
+  }
+  $('spinText').textContent = spin;
   $('timers').textContent = (S.turnEnd ? `Turno ${sec(S.turnEnd)}s ` : '') + (S.gameEnd ? ` | Partita ${g/60|0}:${String(g%60).padStart(2,'0')}` : '');
 }
 
@@ -167,10 +278,11 @@ document.addEventListener('click', e => {
   }
   if (S.phase === 'FINISHED') return;
   if (c === 'pause') {
-    if (S.paused) { const d = Date.now()-S.pausedAt; for (const t of ['turnEnd','gameEnd','spinEnd','nextAt']) if (S[t]) S[t] += d; }
+    if (S.paused) { const d = Date.now()-S.pausedAt; for (const t of ['turnEnd','gameEnd','spinEnd','nextAt','revealAt','hintAt','runAt']) if (S[t]) S[t] += d; }
     else S.pausedAt = Date.now();
     S.paused = !S.paused;
   }
+  if (c === 'hint' && !S.hintOn && S.phase !== 'BOARD_SOLVED') showHint();
   if (c === 'skip') { S.paused = false; advance(); }
   if (c === 'end' && confirm('Terminare la partita?')) finish();
   publish();
@@ -213,16 +325,21 @@ function render(){
     $('start').disabled = !Object.keys(players).length;
     return;
   }
-  $('progress').textContent = `Tabellone ${Math.min(S.idx+1,S.total)}/${S.total}: ${S.category}`;
+  $('progress').textContent = `Tabellone ${Math.min(S.idx+1,S.total)}/${S.total}: ${S.stage || S.category}`;
   $('title').textContent = S.title; $('hint').textContent = S.hint;
   RF.drawBoard($('board'), S.mask);
   $('msg').textContent = S.paused ? 'In pausa' : S.msg;
   $('letters').textContent = `Chiamate: ${[...S.used].join(' ')||'nessuna'} | Errate: ${[...S.wrong].join(' ')||'nessuna'}`;
+  $('hintBtn').hidden = S.hintMode !== 'host' || S.hintOn || ['BOARD_SOLVED','FINISHED'].includes(S.phase);
   $('pause').textContent = S.paused ? 'Riprendi' : 'Pausa';
   drawWheel(!!S.jollyTaken);
+  $('wheelview').classList.toggle('show', S.phase === 'SPINNING');
   $('wheel').style.transform = `rotate(${S.angle}deg)`;
-  const ids = Object.keys(players).sort((a,b) => S.phase === 'FINISHED' ? S.score[b]-S.score[a] : a.localeCompare(b));
-  $('scores').innerHTML = ids.map(k => `<div class="box player ${k === 'p'+S.turn && S.phase !== 'FINISHED' ? 'active' : ''}">${esc(players[k].name)}${players[k].online ? '' : ' (disconnesso)'}<div class="big">${S.score[k]}</div>tabellone: ${S.round[k]}${S.jolly[k] ? ' | jolly '+S.jolly[k] : ''}</div>`).join('');
+  // totali in alto (cartello), parziali nei pannelli colorati sopra il tabellone
+  const ids = Object.keys(players).sort(), num = n => n.toLocaleString('it-IT', {useGrouping:'always'});
+  const cls = k => `${k} ${k === 'p'+S.turn && !['FINISHED','BUZZ'].includes(S.phase) ? 'active' : ''}`;
+  $('totals').innerHTML = ids.map(k => `<div class="total ${cls(k)}"><div class="nome">${esc(players[k].name)}${players[k].online ? '' : ' (disconnesso)'}</div><div class="valore">${num(S.score[k])}</div></div>`).join('');
+  $('scores').innerHTML = ids.map(k => `<div class="partial ${cls(k)}">${num(S.round[k])}${S.jolly[k] ? `<small>JOLLY ${S.jolly[k]}</small>` : ''}</div>`).join('');
   timers();
 }
 

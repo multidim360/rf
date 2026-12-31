@@ -6,7 +6,8 @@ const RF = (() => {
   const upper = s => String(s||'').toLocaleUpperCase('it').replace(/[’‘`´]/g,"'").replace(/_/g,' ').replace(/\s+/g,' ').trim();
   const base = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const key = s => base(upper(s)).replace(/[^A-Z0-9]/g,'');
-  const mask = (p, used) => [...p].map(c => /[A-Z]/.test(base(c)) && !used.includes(base(c)) ? '_' : c).join('');
+  // initials: scopre anche la prima lettera di ogni parola (pure dopo l'apostrofo)
+  const mask = (p, used, initials) => [...p].map((c,i,all) => /[A-Z]/.test(base(c)) && !used.includes(base(c)) && !(initials && (!i || /[\s'-]/.test(all[i-1]))) ? '_' : c).join('');
   const count = (p, l) => [...base(p)].filter(c => c === l).length;
   const left = (p, set) => [...set].some(l => count(p,l));
   // Restituisce le righe del tabellone, o null se la frase non ci sta

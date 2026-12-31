@@ -10,33 +10,27 @@
 2. Settings > Pages > Deploy from a branch > main > /(root) > Save.
 
 ## Firebase (progetto ruotafortuna-12ea9)
-1. Authentication > Inizia > Metodo di accesso > Email/Password > Abilita.
-2. Authentication > Utenti > Aggiungi utente: email `admin@ruota.app`, password a scelta (almeno 6 caratteri).
-3. Copia l'UID dell'utente (colonna "UID utente").
-4. Realtime Database > Regole: incolla, sostituisci IL_TUO_UID e premi Pubblica.
+1. Authentication > Inizia > Email/Password > Abilita.
+2. Utenti > Aggiungi utente: `admin@ruota.app`, password a scelta (almeno 6 caratteri).
+3. Copia l'UID dell'utente.
+4. Realtime Database > Regole: incolla, metti il tuo UID nei due punti e premi Pubblica.
 
 ```json
 {
   "rules": {
-    "rooms": {
-      "$code": { ".read": true, ".write": "$code.length === 6" }
-    },
-    "categories": {
+    "rooms": { "$code": { ".read": true, ".write": "$code.length === 6" } },
+    "categories": { ".read": true, ".write": "auth != null && auth.uid === 'IL_TUO_UID'" },
+    "classifica": {
       ".read": true,
-      ".write": "auth != null && auth.uid === 'IL_TUO_UID'"
+      "$id": { ".write": "!data.exists() || (auth != null && auth.uid === 'IL_TUO_UID')" }
     }
   }
 }
 ```
 
-La configurazione web e gia in `js/firebase-config.js`.
-Chi conosce il codice stanza puo modificare quella partita, e le categorie (soluzioni comprese) sono leggibili.
-
-## Tabelloni
-Da `?admin`: accedi, compila, premi "Salva online" e ricarica la pagina TV.
-In alternativa scarica il JSON, mettilo in `categories/` e aggiorna `categories/index.json`.
-
-## Regole di gioco
-- Ruota di 24 spicchi con 3 spazi ciascuno; lo specchio e BANCAROTTA / RADDOPPIA / BANCAROTTA.
-- Il Jolly salva da un errore, PASSA o BANCAROTTA; dopo la presa lo spicchio vale 100.
-- La soluzione incassa i punti del tabellone (minimo 1000); BANCAROTTA azzera solo quelli.
+## Gioco
+- Partita libera dalle categorie, oppure "Gioca una partita completa" (scaletta biblica).
+- Chi risolve aggiunge al totale bonus + parziale; gli altri perdono il parziale.
+- Ultimo Round: un giro, lettere +1000, 10 secondi per risolvere.
+- Finale del campione: 3 tabelloni in 120 secondi, buste verdi, classifica.
+- Tabelloni nuovi: da `?admin`, "Salva online".
