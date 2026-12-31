@@ -6,6 +6,11 @@
   render = function(){
     base_();
     if (!seat || !S) return;
+    // sala d'attesa finché la TV non avvia
+    const lobby = S.phase === 'LOBBY';
+    $('waiting').hidden = !lobby;
+    for (const id of ['status','feedback','me']) $(id).hidden = lobby;
+    if (lobby) $('who').textContent = 'In sala: ' + Object.keys(players).sort().map(k => players[k].name + (k === 'p'+seat ? ' (tu)' : '')).join(', ');
     const p = S.phase, mine = S.turn === seat && !S.paused, custom = /^(ULT|F_)/.test(p);
     $('fin').innerHTML = '';
     if (!custom || !mine) return;
@@ -29,4 +34,17 @@
         : free.map(i => btn('open', `Apri busta ${i+1}`, i)).join('');
     }
   };
+})();
+// Avviso "TV scollegata" e rientro automatico
+(() => {
+  const base_ = render; let watched = '';
+  $('play').insertAdjacentHTML('afterbegin', '<p id="tvoff" class="box err" hidden>📺 TV scollegata, attendi.</p>');
+  render = function(){
+    base_();
+    if (room && watched !== room) {
+      const code = watched = room;
+      net.on(`rooms/${code}/tv`, v => { if (room === code) $('tvoff').hidden = v !== false; });
+    }
+  };
+  if (!RF.test && store.rfroom && store.rfname && $('room').value === store.rfroom) $('join').requestSubmit();
 })();

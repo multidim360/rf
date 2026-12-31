@@ -68,3 +68,11 @@ body.tester{display:flex;flex-direction:column;height:100vh;height:100dvh;min-he
 #game .stage.coperto{visibility:hidden}
 .rank{width:100%;border-collapse:collapse}.rank td,.rank th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
 #fin button{flex:1;min-height:56px}
+/* sala d'attesa e telecomando */
+#waiting{text-align:center;padding:28px 14px}
+.dots{animation:blink 1.2s infinite}@keyframes blink{50%{opacity:.2}}
+#fullmode{position:fixed;right:74px;bottom:10px;z-index:30;font-size:24px;padding:.3em .55em}
+#navmode{position:fixed;right:10px;bottom:10px;z-index:30;font-size:24px;padding:.3em .55em}
+body.remote :focus{outline:5px solid var(--gold);outline-offset:3px}
+body.remote .editing{outline:5px dashed #35e06a}
+#fullscreen{position:fixed;right:70px;bottom:10px;z-index:30;font-size:24px;padding:.3em .55em}

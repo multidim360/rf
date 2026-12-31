@@ -28,6 +28,11 @@
 }
 ```
 
+## Problemi durante la partita
+- Telefono: riaprendo il link rientra da solo; con un altro telefono usare lo stesso nome.
+- Se si scollega chi ha il turno il gioco va in pausa; in alternativa "Passa turno".
+- Cambio TV: prima di creare la partita scrivi la password di recupero. Sulla nuova TV usa "Cambio TV" con codice stanza e password.
+
 ## Gioco
 - Partita libera dalle categorie, oppure "Gioca una partita completa" (scaletta biblica).
 - Chi risolve aggiunge al totale bonus + parziale; gli altri perdono il parziale.

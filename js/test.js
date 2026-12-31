@@ -3,7 +3,7 @@
   const q = new URLSearchParams(location.search);
   if (q.has('admin')) return location.replace('editor.html');
   if (!q.has('test') || q.has('p')) {
-    for (const src of ['js/tv.js','js/finale.js']) { const s = document.createElement('script'); s.src = src; s.async = false; document.body.append(s); }
+    for (const src of ['js/tv.js','js/finale.js','js/recupero.js','js/telecomando.js']) { const s = document.createElement('script'); s.src = src; s.async = false; document.body.append(s); }
     return;
   }
   // Ogni prova parte da zero, senza toccare la partita vera
@@ -14,7 +14,7 @@
   const nav = document.querySelector('nav'), [prev, next] = nav.children;
   let cur = 0;
   const frames = names.map((n,i) => {
-    const f = document.createElement('iframe'); f.title = n;
+    const f = document.createElement('iframe'); f.title = n; f.allowFullscreen = true; f.allowFullscreen = true;
     f.src = (i ? 'controller.html' : 'index.html') + '?test&p=' + i;
     document.querySelector('main').append(f); return f;
   });
