@@ -1,0 +1,65 @@
+// TV: schermata 16:9, zoom, animazioni e travaso dei punti
+(() => {
+  const base_ = render, num = n => Math.round(n).toLocaleString('it-IT', {useGrouping:'always'});
+  const game = $('game');
+  let zoom = +localStorage.getItem('rfzoom') || 1, prev = null, travaso = null;
+
+  // il gioco è disegnato su 1600x900 e scalato per stare nello schermo
+  function fit(){
+    const on = !game.hidden;
+    document.body.classList.toggle('ingame', on);
+    for (const id of ['home','setup','lobby']) if ($(id)) $(id).style.zoom = zoom;
+    if (!on) return;
+    const h = Math.max(900, game.offsetHeight), s = Math.min(innerWidth/1600, innerHeight/h)*zoom;
+    game.style.transform = `scale(${s})`;
+    game.style.left = Math.max(0, (innerWidth-1600*s)/2)+'px';
+    game.style.top = Math.max(0, (innerHeight-h*s)/2)+'px';
+  }
+  for (const [id,label,title,step] of [['zoomOut','−','Riduci',-.05],['zoomIn','+','Ingrandisci',.05]]) {
+    const b = document.createElement('button'); b.id = id; b.textContent = label; b.title = b.ariaLabel = title;
+    b.onclick = () => { zoom = Math.min(1.6, Math.max(.6, +(zoom+step).toFixed(2))); localStorage.setItem('rfzoom', zoom); fit(); };
+    document.body.append(b);
+  }
+
+  // scritta a tutto schermo; per la bancarotta i punti persi vanno in pezzi
+  function effetto(tipo, testo, punti = 0){
+    const el = document.createElement('div'); el.className = 'fx '+tipo; el.setAttribute('aria-hidden','true');
+    const pezzi = punti ? [...num(punti)].map(c => `<i style="--x:${(Math.random()-.5)*60}vw;--y:${20+Math.random()*45}vh;--r:${(Math.random()-.5)*540}deg">${c}</i>`).join('') : '';
+    el.innerHTML = `<b>${testo}</b><div>${pezzi}</div>`;
+    document.body.append(el); setTimeout(() => el.remove(), 2600);
+  }
+
+  function passo(){
+    if (!travaso) return;
+    const t = travaso, q = Math.min(1, Math.max(0, (Date.now()-t.start)/2500));
+    const tot = document.querySelector(`#totals .${t.k} .valore`), par = document.querySelector(`#scores .${t.k}`);
+    if (tot) { tot.textContent = num(t.from+(t.to-t.from)*q); tot.classList.toggle('travaso', q < 1); }
+    if (par) { par.textContent = num(t.partial*(1-q)); par.classList.toggle('travaso', q < 1); }
+  }
+  function anima(){ passo(); if (travaso && Date.now()-travaso.start < 2500) requestAnimationFrame(anima); }
+
+  render = function(){
+    base_();
+    if (H && H.S.phase !== 'LOBBY') {
+      const S = H.S;
+      if (prev && prev.turnId !== S.turnId) {
+        const k = 'p'+prev.turn;
+        if (/^BANCAROTTA/.test(S.msg)) {
+          const lost = prev.round[k] - S.round[k];
+          effetto('crollo', /jolly/.test(S.msg) ? 'IL JOLLY TI SALVA' : 'BANCAROTTA', Math.max(0, lost));
+        } else if (/^PASSA/.test(S.msg)) effetto('passa', /jolly/.test(S.msg) ? 'IL JOLLY TI SALVA' : 'PASSA');
+        const win = Object.keys(S.score).find(p => S.score[p] > prev.score[p]);
+        if (win && S.phase === 'BOARD_SOLVED') {
+          travaso = {k:win, from:prev.score[win], to:S.score[win], partial:prev.round[win], start:Date.now()+400, turnId:S.turnId};
+          setTimeout(anima, 400);
+        }
+      }
+      if (travaso && travaso.turnId !== S.turnId) travaso = null;
+      prev = {turnId:S.turnId, turn:S.turn, score:{...S.score}, round:{...S.round}};
+      passo();
+    }
+    fit();
+  };
+  addEventListener('resize', fit);
+  setInterval(fit, 500);
+})();

@@ -1,6 +1,6 @@
 # La Ruota
 
-Versione 1.5
+Versione 1.7
 
 ## Indirizzi
 - Gioco (TV): https://multidim360.github.io/rf/

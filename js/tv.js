@@ -82,7 +82,8 @@ function fromScaletta(j){
     ...j.rounds.map(r => r.formato === 'Express' ? make(r,'express',r.fase+' - Express',2000) : make(r,'classic',r.fase)),
     ...(j.triplete?.tabelloni || []).map(r => make(r,'triplete',r.parte+' - '+j.triplete.tema_comune,1000)),
     ...(j.ultimo_round ? [make(j.ultimo_round,'ultimo','Ultimo Round',5000)] : []),
-    ...(j.fase_finale?.tabelloni || []).map(r => make(r,'finale',j.fase_finale.nome+' - '+r.categoria))
+    // i tre tabelloni finali hanno lo stesso titolo: il tema comune
+    ...(j.fase_finale?.tabelloni || []).map(r => make({...r, categoria:j.fase_finale.tema_comune || j.fase_finale.nome},'finale',j.fase_finale.nome))
   ];
 }
 const box = document.createElement('div'); box.className = 'box';
