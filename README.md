@@ -1,5 +1,7 @@
 # La Ruota
 
+Versione 1.5
+
 ## Indirizzi
 - Gioco (TV): https://multidim360.github.io/rf/
 - Prova TV + 3 giocatori: https://multidim360.github.io/rf/?test
