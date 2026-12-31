@@ -1,35 +1,48 @@
-:root{--bg:#04061c;--panel:#0b1a6b;--gold:#ffd800;--ink:#fff;--tile:#0e8a6d;--red:#ff5470}
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap');
+:root{--bg:#070d24;--panel:#111a3a;--line:#2a3766;--gold:#ffd400;--ink:#f3f5fb;--muted:#a9b3d1;--red:#ff6b7d}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg) repeating-linear-gradient(transparent 0 26px,#1747ff33 26px 30px);min-height:100vh;color:var(--ink);font:600 clamp(16px,1.3vw,26px)/1.35 'Trebuchet MS',system-ui,sans-serif;padding:12px}
-h1,h2{margin:.2em 0;color:var(--gold)}
-button,input,select,textarea{font:inherit;border-radius:10px;border:2px solid #7d6ed6;padding:.45em .7em;max-width:100%}
+body{margin:0;min-height:100vh;padding:16px;color:var(--ink);background:var(--bg) radial-gradient(ellipse at 50% 0,#17286b 0,var(--bg) 70%) fixed;font:500 clamp(15px,1.2vw,23px)/1.45 Montserrat,'Segoe UI',system-ui,sans-serif}
+h1,h2{margin:.2em 0;font-weight:700;letter-spacing:.01em}
+button,input,select,textarea{font:inherit;border-radius:8px;border:1px solid var(--line);padding:.55em 1em;max-width:100%}
 input,select,textarea{background:#fff;color:#111}
-button{background:var(--gold);color:#1b1150;border-color:var(--gold);cursor:pointer}
-button:disabled{opacity:.3;cursor:default}
-.box{background:var(--panel);border-radius:14px;padding:12px;margin:10px 0}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{background:#1f3a93;color:#fff;border-color:#4560b8;cursor:pointer;font-weight:700}
+button:hover:not(:disabled){background:#2a4bb8}
+button:disabled{opacity:.35;cursor:default}
+a{color:#9fbcff!important}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .grow{flex:1;min-width:220px}
-.board{display:grid;grid-template-columns:repeat(14,1fr);width:100%;padding:8px;filter:drop-shadow(5px 0 #fff) drop-shadow(-5px 0 #fff) drop-shadow(0 5px #fff) drop-shadow(0 -5px #fff)}
-.cell{aspect-ratio:3/4;container-type:size;background:#030a3c;padding:2px}
-.cell b{display:grid;place-items:center;width:100%;height:100%;border-radius:3px;font:900 62cqh/1 'Montserrat','Century Gothic',Arial,sans-serif;color:#0a0a0a;background:linear-gradient(#0a1fb4 0 55%,#1467e8 68%,#0a2ac4)}
-.cell.on b{background:linear-gradient(135deg,#fff,#e4e6ee);box-shadow:inset 0 0 0 1px #99a}
+.stage{background:#02051a;border:1px solid var(--line);border-radius:14px;padding:18px}
+.board{display:grid;grid-template-columns:repeat(14,1fr);width:100%;padding:6px;filter:drop-shadow(4px 0 #e8ecf6) drop-shadow(-4px 0 #e8ecf6) drop-shadow(0 4px #e8ecf6) drop-shadow(0 -4px #e8ecf6)}
+.cell{aspect-ratio:3/4;container-type:size;background:#02082e;padding:2px}
+.cell b{display:grid;place-items:center;width:100%;height:100%;border-radius:2px;font:800 60cqh/1 Montserrat,Arial,sans-serif;color:#0b0d14;background:linear-gradient(#0c2597,#123fc0)}
+.cell.on b{background:#fbfbfd}
 .cell.corner{visibility:hidden}
 .cell.flip b{animation:flip .7s}
-@keyframes flip{from{transform:rotateY(90deg);background:#4cc9f0}}
-.stage{border:3px double #dfe6ff;border-width:8px;border-radius:40px;padding:18px 10px;background:#000;box-shadow:0 0 30px #1747ff88}
-.catbar{display:inline-block;min-width:60%;margin-top:10px;padding:4px 40px 6px 16px;background:linear-gradient(#8fb2ee,#4a70c4);clip-path:polygon(0 0,100% 0,calc(100% - 24px) 100%,0 100%);text-shadow:0 2px 3px #000}
-.catbar h2{color:#ffd800;text-transform:uppercase;margin:0}
+@keyframes flip{from{transform:rotateY(90deg);background:#6fa8ff}}
+/* titolo del tabellone: giallo, grande, sotto il tabellone */
+.catbar{margin-top:14px;padding:12px 20px;background:#0d1b52;border-left:8px solid var(--gold);border-radius:6px}
+#title{color:var(--gold);font-weight:800;font-size:clamp(26px,3.6vw,60px);line-height:1.15;text-transform:uppercase;margin:0}
+#hint{display:block;color:var(--ink);font-size:1.05em}
+#progress{color:var(--muted);font-size:1em}
+#msg{margin:.5em 0}#letters{color:var(--muted)}
 .wheelbox{position:relative;width:min(100%,70vh);margin:auto}
-.wheelbox:before{content:'▼';position:absolute;top:-14px;left:50%;transform:translateX(-50%);z-index:2;color:#fff;text-shadow:0 2px 6px #000;font-size:44px}
+.wheelbox:before{content:'▼';position:absolute;top:-14px;left:50%;transform:translateX(-50%);z-index:2;color:#fff;text-shadow:0 2px 6px #000;font-size:40px}
 #wheel{width:100%;transition:transform 4s cubic-bezier(.15,.7,.1,1)}
-.player{flex:1;border:4px solid transparent;text-align:center;min-width:160px}
-.player.active{border-color:var(--gold)}
-.big{font-size:2em;font-weight:900}
+.player{flex:1;min-width:160px;text-align:center;border-top:4px solid var(--line);color:var(--muted)}
+.player .big{color:var(--ink)}
+.player.active{border-color:var(--gold);background:#1a2760}
+.big{font-size:1.7em;font-weight:700}
 .keys{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-#qr{background:#fff;padding:12px;width:max-content;border-radius:10px}
+.keys button{padding:.6em 0}
+#join,#play{max-width:520px;margin:10px auto}
+#join input{width:100%}
+#main button,#join button{flex:1;min-height:52px}
+#solve{margin:10px 0}
+#qr{background:#fff;padding:12px;width:max-content;border-radius:8px}
 .err{color:var(--red)}
-body.tester{display:flex;flex-direction:column;height:100vh;height:100dvh;margin:0;padding:6px}
-.tester nav{display:flex;gap:4px}.tester nav button{padding:.4em;flex:1;background:var(--panel);color:#fff}
-.tester nav button[aria-selected=true]{background:var(--gold);color:#1b1150}.tester nav .arrow{flex:0 0 2.6em}
+body.tester{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0;margin:0;padding:6px}
+.tester nav{display:flex;gap:4px}.tester nav button{padding:.4em;flex:1;background:var(--panel)}
+.tester nav button[aria-selected=true]{background:#3457c9;border-color:#fff}.tester nav .arrow{flex:0 0 2.6em}
 .tester main{flex:1;position:relative;margin-top:6px}
 .tester iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}.tester iframe.on{visibility:visible}
