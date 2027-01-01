@@ -141,14 +141,33 @@
     else if (el.classList.contains('cruci')) { el.classList.remove('cruci'); el.innerHTML = ''; RF.drawBoard(el, S.mask); }
   };
   // ---- Partite create nel generatore (salvate solo come ID) ----
-  $('bibbia').closest('.box').insertAdjacentHTML('afterend', '<div class="box"><h2>Partite personalizzate</h2><div class="row"><select id="matches"><option value="">Scegli…</option></select><button id="playMatch">Gioca</button></div></div>');
-  let saved = {};
-  RF.net.get('partite').then(v => {
-    saved = v || {};
-    for (const [id,m] of Object.entries(saved)) $('matches').add(new Option(m.name, id));
-  }).catch(() => {});
-  $('playMatch').onclick = async () => {
-    const m = saved[$('matches').value];
+  $('scaletta').closest('.box').insertAdjacentHTML('beforebegin', '<div class="box"><h2>Partite personalizzate</h2><div id="filtri" class="row"></div><div id="matches"></div></div>');
+  let saved = {}, miste = false;
+  const scelte = new Set(); // categorie filtrate
+  const categorieDi = m => {
+    const ids = new Set(m.items.map(it => it.id));
+    return cats.filter(c => c.boards.some(b => ids.has(b.id))).map(c => c.category);
+  };
+  function elenco(){
+    const filtro = (testo, on, click) => { const b = Object.assign(document.createElement('button'), {type:'button', textContent:testo, onclick:() => { click(); elenco(); $('filtri').querySelector(`[data-f="${CSS.escape(testo)}"]`)?.focus(); }}); b.dataset.f = testo; b.setAttribute('aria-pressed', on); return b; };
+    $('filtri').replaceChildren(
+      filtro('Tutte', !miste && !scelte.size, () => { miste = false; scelte.clear(); }),
+      filtro('Miste', miste, () => { miste = true; scelte.clear(); }),
+      ...cats.map(c => filtro(c.category, scelte.has(c.category), () => { miste = false; if (!scelte.delete(c.category)) scelte.add(c.category); })));
+    const lista = Object.entries(saved).map(([id,m]) => ({id, m, di:categorieDi(m)}))
+      .filter(x => miste ? x.di.length > 1 : !scelte.size || x.di.some(c => scelte.has(c)))
+      .sort((a,b) => a.m.name.localeCompare(b.m.name, 'it'));
+    $('matches').replaceChildren(...lista.map(({id,m,di}) => {
+      const b = document.createElement('button'); b.type = 'button'; b.onclick = () => gioca(id);
+      b.innerHTML = `<b>▶ ${esc(m.name)}</b><small>${esc(di.join(', '))}</small>`; return b;
+    }));
+    if (!lista.length) $('matches').textContent = 'Nessuna partita per questo filtro.';
+  }
+  // le categorie arrivano dopo: l'elenco si disegna quando ci sono
+  const pronto = () => $('cats').querySelector('input') ? elenco() : setTimeout(pronto, 200);
+  RF.net.get('partite').then(v => { saved = v || {}; pronto(); }).catch(() => pronto());
+  async function gioca(id){
+    const m = saved[id];
     if (!m) return $('error').textContent = 'Scegli una partita.';
     const all = new Map(cats.flatMap(c => c.boards).map(b => [b.id, b]));
     const boards = m.items.map(it => all.has(it.id) && {...all.get(it.id), mode:it.mode, stage:RF.MATCH_MODES[it.mode], theme:it.theme || ''});
@@ -157,5 +176,5 @@
     const o = m.opt;
     if (o) { $('bonusType').value = o.bonusType || 'fixed'; $('bonus').value = o.bonus ?? 1000; $('bonusLetter').value = o.bonusLetter ?? 100; $('bonusType').dispatchEvent(new Event('change')); $('turnSec').value = o.turn; $('cost').value = o.cost; $('hints').value = o.hints; $('hintSec').value = o.hintSec; $('hintPrice').value = o.hintPrice; $('hints').dispatchEvent(new Event('change')); }
     await createGame(boards, o);
-  };
+  }
 })();

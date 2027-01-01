@@ -13,7 +13,7 @@
     <form id="tvSolve"><input type="text" id="tvAnswer" placeholder="Scrivi la soluzione" autocapitalize="characters" autocomplete="off"><button type="button" id="tvMic" aria-label="Detta la soluzione"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button><button>✅ Invia</button></form>
     <p id="tvNota"></p><button type="button" id="sceltaChiudi">✕ Chiudi</button></div>`);
 
-  let aperta = null, turno = 0, avvio = false, rec = null, disegnato = '', momento = '';
+  let aperta = null, turno = 0, avvio = false, rec = null, disegnato = '', momento = '', prima = '';
   const manda = (type, value = '') => { const S = H.S; act({seat:S.turn, id:players['p'+S.turn]?.id, turnId:S.turnId, type, value}); };
   const PICK = /^(PICK_CONSONANT|PICK_VOWEL|DOUBLE_PICK|ULT_LETTER|F_PICK)$/, SOLVE = /^(GUESSING|ANSWER|FINAL|DOUBLE_PLAY|ULT_SOLVE|F_PLAY)$/;
   const lettere = S => PICK.test(S.phase) || (S.phase === 'F_PLAY' && S.fname === 'Ruba secondi');
@@ -163,6 +163,9 @@
     if (cambia) dispatchEvent(new Event('resize'));
     if (!gioco) { chiudi(); return; }
     disegnaScelta();
+    // finita l'animazione della ruota si apre da sola la scelta della lettera
+    if (prima === 'SPINNING' && H.S.phase === 'PICK_CONSONANT' && !H.S.paused) scelta('lettere');
+    prima = H.S.phase;
     // a ogni cambio di situazione il selettore torna sui comandi
     const ora = [H.code, H.S.idx, H.S.turnId, H.S.phase, H.S.paused].join();
     if (ora !== momento) { momento = ora; fuoco(); }

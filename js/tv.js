@@ -101,12 +101,11 @@ function fromScaletta(j){
   ];
 }
 const box = document.createElement('div'); box.className = 'box';
-box.innerHTML = '<button id="bibbia" style="width:100%;min-height:80px;font-size:1.5em">▶ Gioca una partita completa</button><p>Speciale Biblico: 6 round, Triplete, Ultimo Round e finale.</p><div class="row"><label>Usa un’altra scaletta <input id="scaletta" type="file" accept=".json"></label></div>';
+box.innerHTML = '<div class="row"><label>Usa un’altra scaletta <input id="scaletta" type="file" accept=".json"></label></div>';
 $('nBoards').closest('.box').after(box);
 async function playScaletta(load){
   try { await createGame(fromScaletta(await load())); } catch(e) { $('error').textContent = 'Scaletta non valida: ' + e.message; }
 }
-$('bibbia').onclick = () => playScaletta(async () => (await fetch('scalette/biblica.json', {cache:'no-store'})).json());
 $('scaletta').onchange = e => playScaletta(async () => JSON.parse(await e.target.files[0].text()));
 
 const isBuzz = m => m === 'express' || m === 'triplete';

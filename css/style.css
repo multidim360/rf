@@ -251,7 +251,7 @@ body.ingame #game #campo#campo{grid-template-columns:1fr;grid-template-areas:"ta
 #provaGioco iframe{flex:1;width:100%;border:0}
 
 /* avvio partita TV: foglio 16:9 */
-#setup{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--s,1));zoom:1!important;display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-rows:auto minmax(0,1fr);gap:12px 28px;padding:24px 32px 76px;font-size:20px;overflow:hidden}
+#setup{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--s,1));zoom:1!important;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);gap:12px 28px;padding:24px 32px 76px;font-size:20px;overflow:hidden}
 #setup header{grid-column:1/-1;display:flex;align-items:center;gap:24px}
 #setup header h1{margin:0;font-size:44px;color:var(--gold);text-transform:uppercase}
 #setup main{min-height:0;overflow:auto;padding:4px}
@@ -263,12 +263,18 @@ body.ingame #game #campo#campo{grid-template-columns:1fr;grid-template-areas:"ta
 #setup #posto{display:flex;align-items:center;gap:16px}#posto #nomiTv{flex:1;flex-wrap:nowrap}#posto input{flex:1;min-width:0}
 #posto:not([hidden]) + .scelte .scelta{height:300px}
 #setup .dati{display:flex;gap:24px;flex-wrap:wrap}#setup .dati p{margin:0 0 4px}
-#setup .due{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:stretch}
+#setup .due{display:grid;grid-template-columns:1fr;gap:18px}
+#filtri{flex-wrap:wrap}#filtri button[aria-pressed="true"]{background:var(--gold);color:#0b0d14}
+#matches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+#matches button{display:flex;flex-direction:column;gap:6px;min-height:90px;justify-content:center;overflow-wrap:anywhere}
+#matches small{color:var(--muted)}
 #setup #cats{max-height:150px;overflow:auto}
 #setup #passo4 .box{padding:8px 14px;margin:6px 0;font-size:18px}#setup #passo4 .box h2{font-size:22px;text-align:left;margin:0 0 4px}
 #passo4 input[type=number]{width:110px}#passo4 input,#passo4 select{padding:.3em .6em}
 #setup #create{width:100%;min-height:64px;font-size:28px;background:#14804a;border-color:#57e39b}
 #setup aside{min-height:0;overflow:auto;background:var(--panel);border:2px solid #7787b8;border-radius:16px;padding:18px;text-align:center}
+#setup aside{align-self:start;max-height:100%}#setup aside summary{cursor:pointer;font-size:24px;font-weight:700;white-space:nowrap}
+#setup aside details[open]{width:380px}
 #setup aside p{color:var(--muted);margin:.3em 0 1em}
 #setup aside .box{background:none;margin:18px 0 0;text-align:left}#setup aside .row{flex-direction:column;align-items:stretch}#setup aside .row>*{width:100%}
 #setup aside #resume{width:100%;min-height:64px;background:#14804a;border-color:#57e39b}

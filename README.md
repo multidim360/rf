@@ -1,6 +1,6 @@
 # La Ruota
 
-Versione 6.1
+Versione 6.2
 
 ## Indirizzi
 - Gioco (TV): https://multidim360.github.io/rf/
@@ -44,7 +44,7 @@ Nelle partite tutto con un dispositivo: Menu partita > TastieraEsterna, inquadra
 - Mistero: due spicchi; consonante trovata, poi 1000 a lettera oppure si gira (10000 o Bancarotta).
 - Cinema: Stella (prende i parziali avversari) e due Popcorn (il parziale va agli avversari).
 - Express: spicchio EXPRESS, 500 per ogni consonante indovinata; poi si può giocare senza ruota, e il primo errore è bancarotta (vale anche per la prima consonante).
-- Partita libera dalle categorie, oppure "Gioca una partita completa" (scaletta biblica).
+- Partita libera dalle categorie, partite salvate (filtrabili per categoria) o scaletta da file.
 - Chi risolve aggiunge al totale bonus + parziale; gli altri perdono il parziale.
 - Triplete: senza ruota, una lettera alla volta, 1000 a tabellone; chi li vince tutti e tre arriva a 5000. Il terzo è Superfast: per 30 secondi le lettere lampeggiano e spariscono.
 - Nel generatore di partite (admin > Partite) si scelgono anche Ultimo Round e Finale.

@@ -195,7 +195,7 @@
   $('game').insertAdjacentHTML('beforeend', '<div id="ranking"></div>');
   $('setup').insertAdjacentHTML('beforeend', '<button id="showRank">🏆 Classifica campioni</button><div id="setupRank"></div>');
   $('create').insertAdjacentHTML('beforebegin', '<p><label>Nome partita o tema <input id="matchName" maxlength="60" placeholder="Speciale Biblico"></label></p>');
-  $('bibbia').before($('matchName').closest('p'));
+  $('scaletta').closest('.row').before($('matchName').closest('p'));
   async function showRanking(target = 'ranking'){
     const el = $(typeof target === 'string' ? target : 'ranking');
     try {

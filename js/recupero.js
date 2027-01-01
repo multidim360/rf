@@ -80,7 +80,7 @@
     if (H) $('passTurn').hidden = !['IDLE','PICK_CONSONANT','PICK_VOWEL','GUESSING','ANSWER','ULT_LETTER','ULT_SOLVE'].includes(H.S.phase);
   };
   $('create').insertAdjacentHTML('beforebegin', '<p><label>Password di recupero (per cambiare TV) <input id="recoveryKey" type="password" maxlength="30"></label></p>');
-  $('bibbia').before($('recoveryKey').closest('p'));
+  $('scaletta').closest('.row').before($('recoveryKey').closest('p'));
   $('setup').insertAdjacentHTML('beforeend', '<div class="box"><h2>Cambio TV: continua una partita</h2><div class="row"><input id="oldCode" type="text" placeholder="Codice stanza" maxlength="6"><input id="oldKey" type="password" placeholder="Password di recupero"><button id="takeover">Continua qui</button></div><p id="takeMsg" class="err"></p></div>');
   $('takeover').onclick = async () => {
     const code = $('oldCode').value.trim().toUpperCase(), pwd = $('oldKey').value;

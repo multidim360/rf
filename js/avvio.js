@@ -3,7 +3,7 @@
   const setup = $('setup');
   const carta = (id, icona, nome, info) => `<button type="button" class="scelta" id="${id}"><span>${icona}</span><b>${nome}</b><small>${info}</small></button>`;
   const opzioni = $('nBoards').closest('.box'), categorie = $('cats').closest('.box'),
-    salvate = $('matches').closest('.box'), completa = $('bibbia').closest('.box'),
+    salvate = $('matches').closest('.box'), completa = $('scaletta').closest('.box'),
     cambio = $('takeover').closest('.box'), modo = $('modo'), nomi = $('nomiTv'),
     nome = $('matchName').closest('p'), chiave = $('recoveryKey').closest('p');
   const prova = setup.querySelector('a[href="?test"]').parentElement, titolo = setup.querySelector('h1');
@@ -17,19 +17,19 @@
         ${carta('unico','📺','Tutto con un dispositivo','Si gioca dalla TV, senza telefoni')}
         ${carta('ognuno','📱','Ognuno il suo','Ogni concorrente usa il proprio telefono')}</div></div>
       <div id="passo2" hidden><h2>Scegli partita</h2><div id="posto" class="box" hidden><b>Nomi dei giocatori</b></div><div class="scelte">
-        ${carta('pronta','🎬','Avvia partita preconfigurata','Partita completa, salvata o da file')}
+        ${carta('pronta','🎬','Avvia partita preconfigurata','Partite salvate o da file')}
         ${carta('auto','🎲','Genera partita automaticamente','Scegli categorie e regole')}</div></div>
       <div id="passo3" hidden><h2>Partita preconfigurata</h2><div class="dati"></div><div class="due"></div></div>
       <div id="passo4" hidden><h2>Genera partita</h2><div class="dati"></div></div>
     </main>
-    <aside><h2>📡 TV disconnessa?</h2><p>Recupera la partita in corso</p></aside>`);
-  const [testa, main, lato] = ['header','main','aside'].map(s => setup.querySelector(':scope > '+s));
+    <aside><details><summary>📡 TV disconnessa?</summary><p>Recupera la partita in corso</p></details></aside>`);
+  const [testa, main, lato] = ['header','main','aside > details'].map(s => setup.querySelector(':scope > '+s));
   testa.append(indietro, titolo);
   lato.append($('resume'), cambio);
   cambio.querySelector('h2').textContent = 'Da un’altra TV';
   $('resume').textContent = '▶ Riprendi la partita salvata';
   $('posto').append(nomi); nomi.hidden = false;
-  $('passo3').querySelector('.due').append(completa, salvate);
+  $('passo3').querySelector('.due').append(salvate, completa); // la scaletta da file sta sotto
   $('passo4').append(categorie, opzioni, $('create'));
   main.append($('error'), prova);
   modo.hidden = true;
