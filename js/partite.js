@@ -18,7 +18,7 @@ function open_(m = {}, id = null){
   }
   if (!items.length) rounds.push(slot('classic'), slot('classic'), slot('classic'));
   M = {id, name:m.name || '', opt:{...DEF, ...m.opt}, rounds,
-    ultimo:ids('ultimo').length ? slot('ultimo', ids('ultimo')) : null, finale:ids('finale').length ? slot('finale', ids('finale')) : null};
+    ultimo:ids('ultimo').length ? slot('ultimo', ids('ultimo')) : null, finale:ids('finale').length ? {...slot('finale', ids('finale')), theme:items.find(x => x.mode === 'finale').theme || ''} : null};
   M.cats = [...new Set(items.map(x => find(x.id)?.category).filter(Boolean))];
   drawMatch();
 }
@@ -56,7 +56,7 @@ function slotBox(title, s, controls = []){
   box.append(head);
   if (!allowed.length) box.append(el('small', !M.cats.length ? '⚠ Spunta prima almeno una categoria qui sopra.'
     : s.mode === 'crociata' ? '⚠ Nessun CruciRuota nelle categorie spuntate.' : `⚠ Nessuna categoria spuntata ha ${s.ids.length} tabelloni adatti.`));
-  if (s.mode === 'triplete') {
+  if (s.mode === 'triplete' || s.mode === 'finale') {
     const t = el('input',''); t.placeholder = 'Titolo che accomuna i 3 tabelloni'; t.value = s.theme; t.style.width = '100%';
     t.oninput = () => s.theme = t.value; box.append(t);
   }
@@ -113,12 +113,13 @@ function drawMatch(){
   actions.append(el('button','Chiudi', () => { if (confirm('Chiudere senza salvare?')) { M = null; extra = []; drawMatch(); } }));
   root.append(actions);
 }
-const itemsOf = () => [...M.rounds, M.ultimo, M.finale].filter(Boolean).flatMap(s => s.ids.map(id => ({id, mode:s.mode, ...(s.mode === 'triplete' && {theme:s.theme.trim()})})));
+const itemsOf = () => [...M.rounds, M.ultimo, M.finale].filter(Boolean).flatMap(s => s.ids.map(id => ({id, mode:s.mode, ...((s.mode === 'triplete' || s.mode === 'finale') && {theme:s.theme.trim()})})));
 async function saveMatch(id){
   const name = M.name.trim(), items = itemsOf(), all = items.map(it => find(it.id));
   if (!name) return say('Scrivi il nome della partita.');
   if (all.some(x => !x)) return say('Scegli tutti i tabelloni.');
   if (M.rounds.some(r => r.mode === 'triplete' && !r.theme.trim())) return say('Scrivi il titolo di ogni Triplete.');
+  if (M.finale && !M.finale.theme.trim()) return say('Scrivi il titolo comune della finale.');
   if (new Set(items.map(x => x.id)).size < items.length) return say('Lo stesso tabellone è scelto due volte.');
   if (items.some((it,i) => !RF.fitsMode(RF.upper(all[i].b.phrase), it.mode, all[i].b.schema) || (it.mode === 'raddoppio' && !all[i].b.extraPhrase))) return say('Un tabellone non è adatto alla sua modalità.');
   try {

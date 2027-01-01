@@ -60,7 +60,7 @@
     }
     if (S.mode === 'ultimo') { S.gameEnd = 0; spin(); }
     if (S.mode !== 'finale') return;
-    const f = fIndex(); S.gameEnd = 0; S.turnEnd = 0; S.fname = NAMES[f] || NAMES[2]; S.stage = 'Finale: ' + S.fname;
+    const f = fIndex(); S.gameEnd = 0; S.turnEnd = 0; S.fname = NAMES[f] || NAMES[2]; S.stage = 'Finale: ' + S.fname + (b.theme ? ' · ' + b.theme : ''); // titolo comune dei 3 tabelloni
     if (f === 0) {
       Object.assign(S, {bank:120000, runAt:0, results:['','',''], shown:['','',''], picks:'', used:'STLNE'});
       S.mask = RF.mask(p, S.used);
