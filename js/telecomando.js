@@ -7,7 +7,7 @@
   const stopEdit = () => { edit?.classList.remove('editing'); edit = null; };
   function paint(){
     document.body.classList.toggle('remote', on);
-    btn.textContent = on ? '🖱️' : '🎮';
+    btn.innerHTML = on ? '<svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2v17l4.5-4.2 3 7 3.4-1.5-3-6.8H19z" fill="#fff" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/></svg>' : '🎮';
     btn.title = btn.ariaLabel = on ? 'Torna al mouse' : 'Usa le frecce del telecomando';
   }
   btn.onclick = () => { on = !on; localStorage.setItem('rfremote', on ? '1' : '0'); stopEdit(); paint(); if (!on) btn.blur(); };

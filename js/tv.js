@@ -15,7 +15,7 @@ async function loadCats(){
     const online = RF.mock ? null : await net.get('categories').catch(() => null);
     for (const c of Object.values(online || {})) cats = [...cats.filter(x => x.category !== c.category), c];
     for (const c of cats) {
-      c.boards = c.boards.map(b => ({category:c.category, title:b.title, hint:b.hint||'', phrase:RF.upper(b.phrase)})).filter(b => b.phrase && RF.layout(b.phrase));
+      c.boards = c.boards.map(b => ({id:b.id || RF.boardId(c.category, b.phrase), mode:b.mode || 'classic', bonus:1000, extraPhrase:RF.upper(b.extraPhrase), extraTitle:b.extraTitle || '', category:c.category, title:b.title, hint:b.hint||'', phrase:RF.upper(b.phrase)})).filter(b => b.phrase && RF.fitsMode(b.phrase, b.mode));
     }
     $('cats').innerHTML = cats.map((c,i) => `<label><input type="checkbox" value="${i}" checked> ${esc(c.category)} (${c.boards.length})</label>`).join('');
   } catch(e) { $('error').textContent = 'Categorie non caricate: ' + e.message + '. Usa un server web o GitHub Pages, non file://'; }
@@ -79,8 +79,8 @@ function fromScaletta(j){
     return {mode, stage, bonus, phrase, category:r.categoria, title:r.categoria, hint:r.indizio || ''};
   };
   return [
-    ...j.rounds.map(r => r.formato === 'Express' ? make(r,'express',r.fase+' - Express',2000) : make(r,'classic',r.fase)),
-    ...(j.triplete?.tabelloni || []).map(r => make(r,'triplete',r.parte+' - '+j.triplete.tema_comune,1000)),
+    ...j.rounds.map(r => r.formato === 'Express' ? make(r,'rapido',r.fase+' - Express') : make(r,'classic',r.fase)),
+    ...(j.triplete?.tabelloni || []).map(r => ({...make(r,'triplete',r.parte+' - '+j.triplete.tema_comune,1000), theme:j.triplete.tema_comune})),
     ...(j.ultimo_round ? [make(j.ultimo_round,'ultimo','Ultimo Round',5000)] : []),
     // i tre tabelloni finali hanno lo stesso titolo: il tema comune
     ...(j.fase_finale?.tabelloni || []).map(r => make({...r, categoria:j.fase_finale.tema_comune || j.fase_finale.nome},'finale',j.fase_finale.nome))
@@ -105,7 +105,33 @@ function buzzFail(why){
   if (Object.keys(players).every(k => S.out.includes(k.slice(1)))) return noWinner('Nessuno ha indovinato.');
   phase('BUZZ', why + ' Gli altri possono prenotarsi.'); S.revealAt = Date.now()+1500; S.turnEnd = S.mask.includes('_') ? 0 : Date.now()+8000;
 }
+// posizione (0, 1, 2) del tabellone dentro il suo Triplete
+function tripPos(){
+  let n = 0;
+  while (H.boards[H.S.idx-n-1]?.mode === 'triplete') n++;
+  return n % 3;
+}
+const blankMask = () => RF.mask(H.boards[H.S.idx].phrase, '');
+// Triplete: una casella alla volta; sul terzo, per i primi 30 secondi, lampeggia e sparisce (Superfast)
+function revealTriplete(){
+  const S = H.S, all = [...H.boards[S.idx].phrase], blank = [...blankMask()];
+  const hidden = m => all.map((c,i) => i).filter(i => m[i] === '_');
+  const pick = list => list[Math.random()*list.length|0];
+  if (S.flashLeft > 0) {
+    let free = hidden(blank).filter(i => !H.seen.includes(i));
+    if (!free.length) { H.seen = []; free = hidden(blank); }
+    const i = pick(free); H.seen.push(i); blank[i] = all[i];
+    S.mask = blank.join(''); S.flashing = true; S.flashLeft -= 700; S.revealAt = Date.now()+700;
+    return;
+  }
+  if (S.flashing) { S.flashing = false; S.mask = blank.join(''); S.msg = 'Fine Superfast: ora le lettere restano.'; }
+  const mask = [...S.mask], i = pick(hidden(mask));
+  if (i !== undefined) mask[i] = all[i];
+  S.mask = mask.join(''); S.revealAt = Date.now()+1500;
+  if (!S.mask.includes('_')) S.turnEnd = Date.now()+8000;
+}
 function reveal(){
+  if (H.S.mode === 'triplete') return revealTriplete();
   const S = H.S, phrase = H.boards[S.idx].phrase;
   const hidden = [...phrase].filter((c,i) => S.mask[i] === '_').map(RF.base);
   S.revealAt = Date.now() + (S.phase === 'FINAL' ? 4000 : 1500);
@@ -134,7 +160,18 @@ function loadBoard(){
   Object.assign(H.S, {used:'', wrong:'', category:b.category, title:b.title, hint:'', hintOn:false, hintAt:H.opt.hints === 'time' ? Date.now()+120000 : 0, mask:RF.mask(b.phrase,''), round:{p1:0,p2:0,p3:0}, nextAt:0, jollyTaken:false, initials:false});
   if (H.opt.hints === 'now') showHint();
   const S = H.S; Object.assign(S, {mode:b.mode || 'classic', stage:b.stage || '', out:''});
-  if (isBuzz(S.mode)) { phase('BUZZ', 'Prenotati appena sai la soluzione!'); S.revealAt = Date.now()+2000; }
+  S.flashLeft = 0; S.flashing = false;
+  if (isBuzz(S.mode)) {
+    let msg = 'Prenotati appena sai la soluzione!';
+    if (S.mode === 'triplete') {
+      const pos = tripPos(), theme = b.theme || b.category;
+      if (!pos) H.trip = [];
+      if (pos === 2) { S.flashLeft = 30000; H.seen = []; msg = 'SUPERFAST! Le lettere appaiono e spariscono. ' + msg; }
+      else if (!pos) msg = `Triplete, tema: ${theme}. ${msg}`;
+      if (!b.stage || b.stage === 'Triplete') S.stage = `Triplete ${pos+1} di 3: ${theme}`;
+    }
+    phase('BUZZ', msg); S.revealAt = Date.now()+2000;
+  }
   else if (S.mode === 'finale') {
     H.finalist ||= +Object.keys(players).sort((x,y) => S.score[y]-S.score[x])[0].slice(1);
     S.turn = H.finalist; phase('FINAL', `Finale: ${nameOf(S.turn)} ha 45 secondi.`);
@@ -151,6 +188,11 @@ function solved(){
   if (S.mode === 'ultimo') H.finalist = S.turn;
   S.score[k] += win; S.mask = H.boards[S.idx].phrase;
   phase('BOARD_SOLVED', `${nameOf(S.turn)} risolve! Bonus ${bonus} + parziale ${partial} = ${win} punti.`);
+  if (S.mode === 'triplete') {
+    const pos = tripPos(); (H.trip ||= [])[pos] = S.turn;
+    // en plein: 3 tabelloni da 1000 più 2000 di bonus = 5000
+    if (pos === 2 && H.trip[0] === S.turn && H.trip[1] === S.turn) { S.score[k] += 2000; S.msg = `TRIPLETE di ${nameOf(S.turn)}! Bonus 2000: 5000 punti in tutto.`; }
+  }
   S.round = {p1:0,p2:0,p3:0};
   S.nextAt = Date.now()+6000;
 }
@@ -176,6 +218,7 @@ function act(a){
   const S = H.S, k = 'p'+S.turn;
   if (a.type === 'buzz') {
     if (S.paused || S.phase !== 'BUZZ' || a.turnId !== S.turnId || a.id !== players['p'+a.seat]?.id || S.out.includes(a.seat)) return;
+    if (S.flashing) S.mask = blankMask();
     S.turn = a.seat; phase('ANSWER', `${nameOf(a.seat)} si è prenotato!`); S.turnEnd = Date.now()+15000;
     return publish();
   }
@@ -307,7 +350,11 @@ function drawWheel(taken = false){
         const f = from+j*a/3, x2 = part === 'x2';
         out += arc(f, f+a/3, x2 ? '#e8e8f0' : '#000') + `<g transform="rotate(${f+a/6})">${word(x2 ? 'RADDOPPIA' : 'BANCAROTTA', 5, x2 ? 6.6 : 6, x2 ? '#111' : '#fff')}</g>`;
       });
-    } else if (v === 'BANCAROTTA') out += arc(from,from+a,'#050505') + turn(word(v,8.5,6.8,'#fff'));
+    } else if (v === 'MISTERO') out += arc(from,from+a,'#3a0d63') + turn(word(v,10,9.5,'#ffd800'));
+    else if (v === 'STELLA') out += arc(from,from+a,'#c99a12') + turn(word('★STELLA',9,9.5,'#fff'));
+    else if (v === 'POPCORN') out += arc(from,from+a,'#e8e2d0') + turn(word(v,9.5,9.5,'#c4122f'));
+    else if (v === 'EXPRESS') out += arc(from,from+a,'#d3142f') + turn(word(v,10,9.5,'#fff'));
+    else if (v === 'BANCAROTTA') out += arc(from,from+a,'#050505') + turn(word(v,8.5,6.8,'#fff'));
     else if (v === 'PASSA') out += arc(from,from+a,'#f4f4f4') + turn(word(v,13,13,'#222'));
     else out += arc(from,from+a, v === 1000 ? 'url(#mille)' : purple.includes(i) ? '#6a25c8' : blue[i%3]) + turn(v === 'JOLLY'
       ? '<rect x="-9" y="-95" width="18" height="26" rx="3" fill="#fff"/><path d="M-7,-78L-6,-90L-2,-83L0,-92L2,-83L6,-90L7,-78Z" fill="#d81b7a"/><circle cx="-6" cy="-90" r="1.6" fill="#ffd800"/><circle cy="-92" r="1.6" fill="#ffd800"/><circle cx="6" cy="-90" r="1.6" fill="#ffd800"/><text y="-72" text-anchor="middle" font-size="5" font-weight="900" fill="#111">JOLLY</text>' + `<g transform="translate(0,28)">${word(100,11,11,'#ffd800')}</g>`
@@ -328,6 +375,7 @@ function render(){
   }
   $('progress').textContent = `Tabellone ${Math.min(S.idx+1,S.total)}/${S.total}: ${S.stage || S.category}`;
   $('title').textContent = S.title; $('hint').textContent = S.hint;
+  $('board').classList.toggle('lampo', !!S.flashing);
   RF.drawBoard($('board'), S.mask);
   $('msg').textContent = S.paused ? 'In pausa' : S.msg;
   $('letters').textContent = `Chiamate: ${[...S.used].join(' ')||'nessuna'} | Errate: ${[...S.wrong].join(' ')||'nessuna'}`;

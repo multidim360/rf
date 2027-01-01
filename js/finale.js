@@ -46,7 +46,7 @@
   function champion(prize){
     const S = H.S, k = 'p'+S.turn; S.score[k] += prize; S.paused = false; S.shown = [...H.prizes];
     phase('FINISHED', `${players[k].name} è il campione con ${S.score[k]} punti!` + (prize ? ` Busta da ${prize}.` : ''));
-    const rec = {name:players[k].name, date:new Date().toISOString().slice(0,10), score:S.score[k], seconds:Math.floor(S.bank/1000), note:H.note || ''};
+    const rec = {name:players[k].name, date:new Date().toISOString().slice(0,10), score:S.score[k], seconds:Math.floor(S.bank/1000), note:H.note || '', boards:H.boards.map(b => b.id || RF.boardId(b.category, b.phrase))};
     RF.net.set('classifica/'+Date.now(), rec).then(showRanking).catch(() => { S.msg += ' (classifica non salvata: controlla le regole Firebase)'; publish(); });
   }
 

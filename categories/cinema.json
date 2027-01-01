@@ -4,17 +4,20 @@
     {
       "title": "Film italiano",
       "phrase": "LA VITA È BELLA",
-      "hint": "Benigni"
+      "hint": "Benigni",
+      "mode": "cinema"
     },
     {
       "title": "Battuta",
       "phrase": "DOMANI È UN ALTRO GIORNO",
-      "hint": "Via col vento"
+      "hint": "Via col vento",
+      "mode": "cinema"
     },
     {
       "title": "Film",
       "phrase": "NUOVO CINEMA PARADISO",
-      "hint": "Tornatore"
+      "hint": "Tornatore",
+      "mode": "cinema"
     }
   ]
 }

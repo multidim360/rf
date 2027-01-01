@@ -1,6 +1,6 @@
 # La Ruota
 
-Versione 1.8
+Versione 2.6
 
 ## Indirizzi
 - Gioco (TV): https://multidim360.github.io/rf/
@@ -22,6 +22,7 @@ Versione 1.8
   "rules": {
     "rooms": { "$code": { ".read": true, ".write": "$code.length === 6" } },
     "categories": { ".read": true, ".write": "auth != null && auth.uid === 'IL_TUO_UID'" },
+    "partite": { ".read": true, ".write": "auth != null && auth.uid === 'IL_TUO_UID'" },
     "classifica": {
       ".read": true,
       "$id": { ".write": "!data.exists() || (auth != null && auth.uid === 'IL_TUO_UID')" }
@@ -36,8 +37,14 @@ Versione 1.8
 - Cambio TV: prima di creare la partita scrivi la password di recupero. Sulla nuova TV usa "Cambio TV" con codice stanza e password.
 
 ## Gioco
+- Se la sai, raddoppi: chi risolve può giocare un tabellone affine (scritto in admin; 10 secondi per accettare, 4 consonanti, 1 vocale, 20 secondi per indovinare) e raddoppiare il parziale.
+- Mistero: due spicchi; consonante trovata, poi 1000 a lettera oppure si gira (10000 o Bancarotta).
+- Cinema: Stella (prende i parziali avversari) e due Popcorn (il parziale va agli avversari).
+- Express: spicchio EXPRESS, consonante da 1000; poi si può giocare senza ruota, e il primo errore è bancarotta (vale anche per la prima consonante).
 - Partita libera dalle categorie, oppure "Gioca una partita completa" (scaletta biblica).
 - Chi risolve aggiunge al totale bonus + parziale; gli altri perdono il parziale.
+- Triplete: senza ruota, una lettera alla volta, 1000 a tabellone; chi li vince tutti e tre arriva a 5000. Il terzo è Superfast: per 30 secondi le lettere lampeggiano e spariscono.
+- Nel generatore di partite (admin > Partite) si scelgono anche Ultimo Round e Finale.
 - Ultimo Round: un giro, lettere +1000, 10 secondi per risolvere.
 - Finale del campione: 3 tabelloni in 120 secondi, buste verdi, classifica.
 - Tabelloni nuovi: da `?admin`, "Salva online".

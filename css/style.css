@@ -130,3 +130,12 @@ body.ingame #game{position:absolute;width:1600px;min-height:900px;padding:8px 24
 #toolbar [data-cmd=end]{background:#b4451a;border-color:#ff9a6e}
 #toolbar [data-cmd=reset]{background:#a3162f;border-color:#ff7189}
 #toolbar button:hover:not(:disabled){filter:brightness(1.2)}
+/* icone disegnate: freccia del mouse e microfono */
+.icona{width:1.25em;height:1.25em;vertical-align:middle;display:inline-block}
+#mic{margin:0 6px;min-width:52px}
+/* CruciRuota e colori delle ruote */
+.board.cruci,#game .board.cruci{grid-template-columns:repeat(var(--n),1fr);max-width:calc(var(--n)*42px);margin:auto;filter:none}
+#wheel[data-mode=crociata]{filter:hue-rotate(-70deg)}
+#list .board{max-width:420px}
+
+.lampo .cell.flip b{animation:none}

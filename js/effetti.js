@@ -50,7 +50,7 @@
           effetto('crollo', /jolly/.test(S.msg) ? 'IL JOLLY TI SALVA' : 'BANCAROTTA', Math.max(0, lost));
         } else if (/^PASSA/.test(S.msg)) effetto('passa', /jolly/.test(S.msg) ? 'IL JOLLY TI SALVA' : 'PASSA');
         const win = Object.keys(S.score).find(p => S.score[p] > prev.score[p]);
-        if (win && S.phase === 'BOARD_SOLVED') {
+        if (win && /^(BOARD_SOLVED|DOUBLE_OFFER)$/.test(S.phase)) {
           travaso = {k:win, from:prev.score[win], to:S.score[win], partial:prev.round[win], start:Date.now()+400, turnId:S.turnId};
           setTimeout(anima, 400);
         }

@@ -1,16 +1,22 @@
-<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>La Ruota - Editor</title><link rel="stylesheet" href="css/style.css"></head><body>
-<h1>Editor categorie</h1>
-<div class="box row"><label>Categoria <input id="category"></label><label>Importa .json <input id="import" type="file" accept=".json"></label></div>
-<div class="row" style="align-items:flex-start">
-  <div class="grow"><div id="list"></div><button id="add">Aggiungi tabellone</button></div>
-  <div class="grow box"><h2>Anteprima</h2><p id="ptitle"></p><div id="preview" class="board"></div></div>
-</div>
-<div id="problems" class="box err"></div>
-<button id="download">Scarica categoria.json</button> <button id="copy">Copia JSON</button>
-<div class="box"><h2>categories/index.json</h2><p>Un file per riga. Importa l’indice esistente, poi aggiungi il file corrente.</p>
-<textarea id="index" rows="5" style="width:100%"></textarea>
-<div class="row"><input id="importIndex" type="file" accept=".json"><button id="addIndex">Aggiungi questo file</button><button id="exportIndex">Scarica index.json</button></div></div>
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>La Ruota - Admin</title><link rel="stylesheet" href="css/style.css"></head><body>
+<p><a href="index.html">← Menu</a></p><h1>Admin</h1>
+<form id="login" class="box row"><input id="pass" type="password" placeholder="Password" required><button>Accedi</button></form>
+<p id="msg" class="box" aria-live="polite"></p>
+<main id="app" hidden>
+<nav class="row"><button id="tabB">Tabelloni</button><button id="tabM">Partite</button></nav>
+<section id="secB">
+  <div class="box row"><select id="cat"></select><button id="newCat">Nuova categoria</button><label>Importa .json <input id="import" type="file" accept=".json"></label></div>
+  <label>Nome categoria <input id="catName"></label><div id="list"></div>
+  <div class="row"><button id="add">+ Tabellone</button><button id="save">Salva categoria</button><button id="export">Scarica JSON</button></div>
+</section>
+<section id="secM" hidden>
+  <div class="box row"><input id="mName" placeholder="Nome della partita"><button id="mSave">Salva partita</button><button id="mNew">Nuova</button></div>
+  <div class="box"><h2>Tabelloni scelti</h2><p><small>Triplete: 3 di fila, stessa categoria. Ultimo Round: 1, prima della Finale. Finale: 3, in fondo.</small></p><div id="picked"></div></div>
+  <div class="box"><h2>Aggiungi da una categoria</h2><select id="mCat"></select><div id="pool"></div></div>
+  <div class="box"><h2>Partite salvate</h2><div id="saved"></div></div>
+</section>
+</main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="js/firebase-config.js"></script><script src="js/game-engine.js"></script><script src="js/editor.js"></script><script src="js/admin.js"></script></body></html>
+<script src="js/firebase-config.js"></script><script src="js/game-engine.js"></script><script src="js/studio.js"></script></body></html>
