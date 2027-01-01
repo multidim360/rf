@@ -1,6 +1,6 @@
 # La Ruota
 
-Versione 2.6
+Versione 2.8
 
 ## Indirizzi
 - Gioco (TV): https://multidim360.github.io/rf/
@@ -40,7 +40,7 @@ Versione 2.6
 - Se la sai, raddoppi: chi risolve può giocare un tabellone affine (scritto in admin; 10 secondi per accettare, 4 consonanti, 1 vocale, 20 secondi per indovinare) e raddoppiare il parziale.
 - Mistero: due spicchi; consonante trovata, poi 1000 a lettera oppure si gira (10000 o Bancarotta).
 - Cinema: Stella (prende i parziali avversari) e due Popcorn (il parziale va agli avversari).
-- Express: spicchio EXPRESS, consonante da 1000; poi si può giocare senza ruota, e il primo errore è bancarotta (vale anche per la prima consonante).
+- Express: spicchio EXPRESS, 500 per ogni consonante indovinata; poi si può giocare senza ruota, e il primo errore è bancarotta (vale anche per la prima consonante).
 - Partita libera dalle categorie, oppure "Gioca una partita completa" (scaletta biblica).
 - Chi risolve aggiunge al totale bonus + parziale; gli altri perdono il parziale.
 - Triplete: senza ruota, una lettera alla volta, 1000 a tabellone; chi li vince tutti e tre arriva a 5000. Il terzo è Superfast: per 30 secondi le lettere lampeggiano e spariscono.

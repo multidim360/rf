@@ -11,14 +11,15 @@
     for (const id of ['home','setup','lobby']) if ($(id)) $(id).style.zoom = zoom;
     if (!on) return;
     const spazio = innerHeight - ($('toolbar')?.offsetHeight || 0);
-    const h = Math.max(900, game.offsetHeight), s = Math.min(innerWidth/1600, spazio/h)*zoom;
+    const h = Math.max(900, game.offsetHeight), s = Math.min(innerWidth/1600, spazio/h)*Math.min(zoom,1);
+    game.style.setProperty('--t', Math.max(1,zoom));
     game.style.transform = `scale(${s})`;
     game.style.left = Math.max(0, (innerWidth-1600*s)/2)+'px';
     game.style.top = Math.max(0, (spazio-h*s)/2)+'px';
   }
   for (const [id,label,title,step] of [['zoomOut','−','Riduci',-.05],['zoomIn','+','Ingrandisci',.05]]) {
     const b = document.createElement('button'); b.id = id; b.textContent = label; b.title = b.ariaLabel = title;
-    b.onclick = () => { zoom = Math.min(1.6, Math.max(.6, +(zoom+step).toFixed(2))); localStorage.setItem('rfzoom', zoom); fit(); };
+    b.onclick = () => { zoom = Math.min(1.3, Math.max(.7, +(zoom+step).toFixed(2))); localStorage.setItem('rfzoom', zoom); fit(); };
     document.body.append(b);
   }
 

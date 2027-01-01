@@ -32,7 +32,7 @@
       const n = hidden - S.mask.split('_').length;
       if (!RF.count(p,l)) { S.wrong += l; crash(`${l} non c’è.`); }
       else {
-        if (vowel) S.round[k] -= S.cost; else S.round[k] += 1000*n;
+        if (vowel) S.round[k] -= S.cost; else S.round[k] += 500*n;
         if (!S.mask.includes('_')) { S.express = 0; solved(); } else ask(`Express: ${n} ${l}. Continua o dai la soluzione.`);
       }
     }
@@ -66,7 +66,7 @@
       S.value = 500; phase('PICK_CONSONANT', `POPCORN! ${others.length ? gift+' punti agli avversari. ' : ''}Chiama una consonante da 500.`);
       return;
     }
-    if (v === 'EXPRESS') { S.value = 1000; phase('PICK_CONSONANT', 'EXPRESS! Chiama una consonante: 1000 per lettera.'); S.offer = S.turnId; return; }
+    if (v === 'EXPRESS') { S.value = 500; phase('PICK_CONSONANT', 'EXPRESS! Chiama una consonante: 500 per lettera.'); S.offer = S.turnId; return; }
     base_.spinResult();
   };
   act = function(a){
@@ -107,7 +107,7 @@
     if (!mine) return base_.act(a);
     if (S.express === S.turn) return expressAct(a);
     if (S.phase === 'EXPRESS_CHOICE') {
-      if (a.type === 'si') { S.express = S.turn; S.value = 1000; ask('Modalità Express attivata: un errore è bancarotta!'); }
+      if (a.type === 'si') { S.express = S.turn; S.value = 500; ask('Modalità Express attivata: un errore è bancarotta!'); }
       else if (a.type === 'no') phase('IDLE', `${nameOf(S.turn)} continua normalmente.`);
       else return;
       return publish();
