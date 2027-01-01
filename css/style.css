@@ -277,3 +277,10 @@ body.ingame #game #campo#campo{grid-template-columns:1fr;grid-template-areas:"ta
 #setup .dati{flex-wrap:nowrap}#setup .dati p{flex:1;min-width:0}#setup .dati label{display:block}#setup .dati input{display:block;width:100%}
 #toolbar #progress:empty{display:none}
 body:has(#setup:not([hidden])) :is(#zoomIn,#zoomOut){display:none}
+
+/* tastiera esterna: pannello con il QR */
+#toolbar #kbBtn{background:#1f3a93}
+#kbqr{position:fixed;inset:0;z-index:46;background:#050b24f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:2vh;text-align:center;overflow:auto}
+#kbqr h2{margin:0;font-size:min(5vw,7vh)}#kbqr p{margin:0}
+#kbCodice{background:#fff;padding:14px;border-radius:10px}#kbCodice :is(img,canvas){max-width:46vh;height:auto}
+#kbLink{overflow-wrap:anywhere;font-size:.8em}

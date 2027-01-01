@@ -3,7 +3,7 @@
   let on = localStorage.getItem('rfremote') !== '0', edit = null;
   const btn = document.createElement('button'); btn.id = 'navmode'; document.body.append(btn);
   const visible = el => !el.disabled && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
-  const items = () => [...(document.querySelector('#help:not([hidden]),#scelta:not([hidden])') || document).querySelectorAll('button,input,select,a[href]')].filter(visible);
+  const items = () => [...(document.querySelector('#help:not([hidden]),#scelta:not([hidden]),#kbqr:not([hidden])') || document).querySelectorAll('button,input,select,a[href]')].filter(visible);
   const stopEdit = () => { edit?.classList.remove('editing'); edit = null; };
   function paint(){
     document.body.classList.toggle('remote', on);
@@ -36,7 +36,7 @@
       return;
     }
     if (!dir) return;
-    if (el?.matches('input:not([type]),input[type=text],input[type=password]') && dir[0]) return;
+    if (el?.matches('input:not([type]),input[type=text],input[type=password]') && dir[0] && e.isTrusted) return;
     e.preventDefault();
     if (edit && edit === el) {
       const up = dir[1] < 0 || dir[0] > 0;

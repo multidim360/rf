@@ -1,0 +1,26 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>La Ruota - Tastiera esterna</title><link rel="stylesheet" href="css/style.css">
+<style>
+body{padding:8px;height:100dvh;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:hidden;font-size:16px;user-select:none;-webkit-user-select:none}
+button{touch-action:manipulation;padding:0}
+#stato{margin:0;text-align:center;color:var(--muted)}
+#croce{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8px;max-width:420px;width:100%;margin:auto;font-size:30px}
+#ok{background:#14804a;border-color:#57e39b}
+.riga{display:flex;gap:4px;justify-content:center}
+.riga button{flex:1;min-width:0;height:min(48px,7dvh);font-size:18px}
+.riga .largo{flex:2}.riga .spazio{flex:5}
+#mic.ascolta{background:#c4203a}
+#detto{min-height:1.4em;margin:0;text-align:center;color:var(--gold)}
+</style></head><body>
+<p id="stato">Collegamento…</p>
+<div id="croce">
+  <button data-k="Escape" aria-label="Chiudi">✕</button><button data-k="ArrowUp" aria-label="Su">▲</button><span></span>
+  <button data-k="ArrowLeft" aria-label="Sinistra">◀</button><button data-k="Enter" id="ok">OK</button><button data-k="ArrowRight" aria-label="Destra">▶</button>
+  <span></span><button data-k="ArrowDown" aria-label="Giù">▼</button><span></span>
+</div>
+<p id="detto" aria-live="polite"></p>
+<div id="tasti"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/board.js"></script><script src="js/game-engine.js"></script>
+<script src="js/tastiera.js"></script></body></html>

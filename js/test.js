@@ -3,7 +3,7 @@
   const q = new URLSearchParams(location.search);
   if (q.has('admin')) return location.replace('editor.html');
   if (!q.has('test') || q.has('p')) {
-    for (const src of ['js/tv.js','js/finale.js','js/modi.js','js/raddoppio.js','js/recupero.js','js/effetti.js','js/home.js','js/telecomando.js','js/barra.js','js/aiuto.js','js/posizioni.js','js/tutti-tv.js','js/avvio.js','js/suoni.js']) { const s = document.createElement('script'); s.src = src; s.async = false; document.body.append(s); }
+    for (const src of ['js/tv.js','js/finale.js','js/modi.js','js/raddoppio.js','js/recupero.js','js/effetti.js','js/home.js','js/telecomando.js','js/barra.js','js/aiuto.js','js/posizioni.js','js/tutti-tv.js','js/avvio.js','js/tastiera-tv.js','js/suoni.js']) { const s = document.createElement('script'); s.src = src; s.async = false; document.body.append(s); }
     if (q.has('prova')) { const s = document.createElement('script'); s.src = 'js/prova.js'; s.async = false; document.body.append(s); }
     return;
   }

@@ -1,6 +1,6 @@
 # La Ruota
 
-Versione 4.6
+Versione 4.9
 
 ## Indirizzi
 - Gioco (TV): https://multidim360.github.io/rf/
@@ -35,6 +35,9 @@ Versione 4.6
 - Telefono: riaprendo il link rientra da solo; con un altro telefono usare lo stesso nome.
 - Se si scollega chi ha il turno il gioco va in pausa; in alternativa "Passa turno".
 - Cambio TV: prima di creare la partita scrivi la password di recupero. Sulla nuova TV usa "Cambio TV" con codice stanza e password.
+
+## Tastiera esterna
+Nelle partite tutto con un dispositivo: Menu partita > TastieraEsterna, inquadra il QR. Il telefono diventa telecomando (frecce, OK, tastiera, microfono).
 
 ## Gioco
 - Se la sai, raddoppi: chi risolve può giocare un tabellone affine (scritto in admin; 10 secondi per accettare, 4 consonanti, 1 vocale, 20 secondi per indovinare) e raddoppiare il parziale.
