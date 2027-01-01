@@ -11,8 +11,16 @@
     for (const id of ['home','setup','lobby']) if ($(id)) $(id).style.zoom = zoom;
     if (!on) return;
     const spazio = innerHeight - ($('toolbar')?.offsetHeight || 0);
-    const h = Math.max(900, game.offsetHeight), s = Math.min(innerWidth/1600, spazio/h)*Math.min(zoom,1);
     game.style.setProperty('--t', Math.max(1,zoom));
+    // le caselle del tabellone occupano sempre almeno il 60% dell'altezza dello schermo:
+    // il resto della schermata si scala nello spazio che rimane
+    const bh = innerHeight*.605, board = $('board');
+    game.style.minHeight = '0';
+    const resto = game.offsetHeight - board.offsetHeight + 12;
+    const s = Math.min(innerWidth/1600*Math.min(zoom,1), Math.max(1, spazio-bh)/resto);
+    game.style.setProperty('--bh', bh/s+'px');
+    const h = spazio/s;
+    game.style.minHeight = h+'px';
     game.style.transform = `scale(${s})`;
     game.style.left = Math.max(0, (innerWidth-1600*s)/2)+'px';
     game.style.top = Math.max(0, (spazio-h*s)/2)+'px';

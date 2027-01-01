@@ -167,3 +167,20 @@ body.ingame #game{position:absolute;width:1600px;min-height:900px;padding:8px 24
 #chiamate{text-align:right}
 #game #lamps:not([hidden]) ~ #campo{grid-template-columns:minmax(0,1fr) 740px minmax(0,1fr)}
 #toolbar #progress{position:absolute;left:50%;transform:translateX(-50%);margin:0;font-size:clamp(13px,1.1vw,20px);font-weight:700;color:var(--muted);background:#12235a;padding:6px 12px;border-radius:6px;white-space:nowrap}
+
+/* tabellone grande: almeno 60% dell'altezza (--bh calcolata in effetti.js) */
+body.ingame #game #campo#campo{grid-template-columns:1fr 1fr;grid-template-areas:"tab tab" "chiamate errate";gap:0 24px;margin:0}
+#game #campo .stage{grid-area:tab;max-width:none;width:max-content;justify-self:center;margin:2px auto;padding:6px}
+#game #chiamate{grid-area:chiamate;text-align:left;margin:0 66px}
+#game #errate{grid-area:errate;text-align:right;margin:0 66px}
+#game .board:not(.cruci){width:min(1524px,calc(var(--bh)*2.625 + 12px));grid-template-rows:repeat(4,calc(var(--bh)/4))}
+#game .board .cell{aspect-ratio:auto;min-height:0}
+#game .board .cell b{font-size:min(60cqh,74cqw)}
+#game .board.cruci{width:max-content;max-width:none;grid-template-columns:repeat(var(--n),min(calc(var(--bh)/var(--r)*.75),calc(1524px/var(--n))));grid-auto-rows:calc(var(--bh)/var(--r))}
+/* categoria compatta */
+#game .catbar{margin-top:2px;padding:0 20px}
+
+/* Chiamate ed Errate non si mostrano sulla TV */
+#game #chiamate,#game #errate{display:none}
+body.ingame #game #campo#campo{grid-template-columns:1fr;grid-template-areas:"tab"}
+#game #msg{font-size:calc(1.25em*var(--t,1))}

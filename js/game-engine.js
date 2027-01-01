@@ -1,5 +1,5 @@
 // Versione del gioco: aumentare a ogni aggiornamento
-document.body.insertAdjacentHTML('beforeend', '<div class="versione">v.3.2</div>');
+document.body.insertAdjacentHTML('beforeend', '<div class="versione">v.3.5</div>');
 // Regole condivise e accesso ai dati (Firebase oppure mock locale)
 const RF = (() => {
   const VOWELS = 'AEIOU', CONS = 'BCDFGHJKLMNPQRSTVWXYZ', COLS = 14, ROWS = 4;
@@ -108,7 +108,7 @@ const RF = (() => {
     return {w:Math.max(...all.map(c => c.x))-mx+1, h:Math.max(...all.map(c => c.y))-my+1, cells:all.map(c => [c.x-mx, c.y-my, c.i])};
   }
   function drawCross(el, chars, g){
-    el.classList.add('cruci'); el.style.setProperty('--n', Math.max(g.w, 9));
+    el.classList.add('cruci'); el.style.setProperty('--n', Math.max(g.w, 9)); el.style.setProperty('--r', Math.max(...g.cells.map(c => c[1]))+1);
     el.innerHTML = g.cells.map(([x,y,i]) => `<div class="cell on" style="grid-area:${y+1}/${x+1}"><b>${chars[i] === '_' ? '' : chars[i]}</b></div>`).join('');
   }
   const fitsMode = (p, mode) => mode === 'crociata' ? !!cross(p) : !!layout(p);
