@@ -19,10 +19,14 @@
   $('sinistra').append($('helpBtn'));
   document.body.insertAdjacentHTML('beforeend', '<div id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden><h2 id="helpTitle"></h2><ul id="helpRules"></ul><button id="helpClose">▶ Torna al gioco</button></div>');
   let paused = false;
-  function open(auto){
+  function open(auto, indizio){
     const [icon, name, rules] = ROUND[kind()];
-    $('helpTitle').textContent = `${icon} ${name}`;
-    $('helpRules').innerHTML = rules(H.S).map(r => `<li>${r}</li>`).join('');
+    // la stessa schermata serve per le regole del round e per l'indizio
+    $('helpTitle').textContent = indizio ? '💡 Indizio' : `${icon} ${name}`;
+    $('help').classList.toggle('indizio', !!indizio);
+    $('helpRules').innerHTML = (indizio ? [''] : rules(H.S)).map(r => `<li>${r}</li>`).join('');
+    // il testo dell'indizio viene dal tabellone: va inserito come testo, non come HTML
+    if (indizio) $('helpRules').firstChild.textContent = indizio;
     // mette in pausa solo se il gioco stava andando
     if (!H.S.paused && H.S.phase !== 'FINISHED') { $('pause').click(); paused = true; }
     $('helpClose').textContent = auto ? '▶ Inizia il round' : '▶ Torna al gioco';
@@ -49,5 +53,12 @@
       H.explained = [...(H.explained || []), k];
       setTimeout(() => open(true));
     }
+    // INDIZIO: compare una volta per tabellone, comunque sia arrivato; aspetta se è aperta la spiegazione
+    setTimeout(() => {
+      const S = H.S, chiave = S.idx+':'+S.hint;
+      if (!S.hintOn || !S.hint || H.hintShown === chiave || !$('help').hidden || ['BOARD_SOLVED','FINISHED'].includes(S.phase)) return;
+      H.hintShown = chiave;
+      open(false, S.hint);
+    });
   };
 })();
