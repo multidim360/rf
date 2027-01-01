@@ -11,7 +11,7 @@ const modeSelect = (value, change, modes = RF.MODES) => {
   for (const [k,v] of Object.entries(modes)) s.add(new Option(v,k));
   s.value = value; s.onchange = () => change(s.value); return s;
 };
-const withIds = c => ({category:c.category, boards:(c.boards || []).map(b => ({id:b.id || RF.boardId(c.category, b.phrase), title:b.title || '', phrase:b.phrase || '', hint:b.hint || '', mode:b.mode || 'classic', extraTitle:b.extraTitle || '', extraPhrase:b.extraPhrase || ''}))});
+const withIds = c => ({category:c.category, boards:(c.boards || []).map(b => ({id:b.id || RF.boardId(c.category, b.phrase), title:b.title || '', schema:b.schema || '', phrase:b.phrase || '', hint:b.hint || '', mode:b.mode || 'classic', extraTitle:b.extraTitle || '', extraPhrase:b.extraPhrase || ''}))});
 
 async function load(){
   try {
@@ -32,6 +32,7 @@ function drawBoards(){
   const c = cats[cur] ||= {category:'', boards:[]};
   options($('cat'), cur); $('catName').value = c.category; $('discard').hidden = !c.imported; $('conflict').hidden = true; $('list').innerHTML = '';
   c.boards.forEach((b,i) => {
+    if (b.mode === 'crociata') return; // si gestiscono nella scheda CruciRuota
     const box = el('div',''), preview = el('div',''), note = el('small',''), row = el('div','');
     box.className = 'box'; row.className = 'row'; preview.className = 'board'; note.className = 'err';
     const show = () => {
@@ -40,16 +41,17 @@ function drawBoards(){
       if (ok && b.mode === 'crociata') RF.drawCross(preview, p, RF.cross(p)); else if (ok) RF.drawBoard(preview, p);
       note.textContent = b.extraPhrase && !RF.layout(RF.upper(b.extraPhrase)) ? 'Frase del raddoppio troppo lunga.' : b.mode === 'raddoppio' && !b.extraPhrase ? 'Scrivi la frase del raddoppio.' : ok || !p ? '' : b.mode === 'crociata' ? 'Servono almeno 2 parole che si possano incrociare.' : 'Frase troppo lunga.';
     };
-    for (const [f,label] of [['title','Titolo'],['phrase','Frase (CruciRuota: parole separate da spazio)'],['hint','Indizio'],['extraTitle','Raddoppio: titolo (facoltativo)'],['extraPhrase','Raddoppio: frase del secondo tabellone']]) {
+    for (const [f,label] of [['title','Titolo'],['phrase','Frase'],['hint','Indizio'],['extraTitle','Raddoppio: titolo (facoltativo)'],['extraPhrase','Raddoppio: frase del secondo tabellone']]) {
       const x = el('input',''); x.placeholder = label; x.value = b[f]; x.style.width = '100%';
       x.oninput = () => { b[f] = x.value; show(); }; box.append(x);
     }
-    row.append(modeSelect(b.mode, v => { b.mode = v; show(); }),
+    const {crociata, ...modi} = RF.MODES;
+    row.append(modeSelect(b.mode, v => { b.mode = v; show(); }, modi),
       el('button','Duplica', () => { c.boards.splice(i+1, 0, {...b, id:newId()}); drawBoards(); }),
       el('button','Elimina', () => { if (confirm('Eliminare il tabellone?')) { c.boards.splice(i,1); drawBoards(); } }));
     // prova di gioco: la modalità scelta qui non cambia quella salvata nel tabellone
     let prova = b.mode;
-    const riga = el('div',''), scelta = modeSelect(prova, v => prova = v, RF.MATCH_MODES);
+    const riga = el('div',''), scelta = modeSelect(prova, v => prova = v, Object.fromEntries(Object.entries(RF.MATCH_MODES).filter(([k]) => k !== 'crociata')));
     riga.className = 'row';
     scelta.setAttribute('aria-label', 'Modalità della prova');
     // se si cambia la modalità del tabellone, la prova la segue
@@ -61,20 +63,20 @@ function drawBoards(){
 // Apre il gioco sopra l'editor, così le modifiche non salvate restano dove sono
 function provaGioco(c, b, mode){
   const phrase = RF.upper(b.phrase), extraPhrase = RF.upper(b.extraPhrase);
-  if (!phrase || !RF.fitsMode(phrase, mode)) return alert(mode === 'crociata' ? 'Per il CruciRuota servono almeno 2 parole che si possano incrociare.' : 'Scrivi una frase che entri nel tabellone.');
+  if (!phrase || !RF.fitsMode(phrase, mode, b.schema)) return alert(mode === 'crociata' ? 'Per il CruciRuota servono almeno 2 parole che si possano incrociare.' : 'Scrivi una frase che entri nel tabellone.');
   if (mode === 'raddoppio' && (!extraPhrase || !RF.layout(extraPhrase))) return alert('Per “Se la sai, raddoppi” scrivi anche la frase del raddoppio.');
   const category = c.category.trim() || 'Prova';
   localStorage.removeItem('rftest'); localStorage.removeItem('rfhost_test');
-  localStorage.setItem('rfprova', JSON.stringify({id:b.id, mode, phrase, extraPhrase, extraTitle:b.extraTitle || '', category, title:b.title.trim() || category, hint:b.hint || '', bonus:1000, stage:''}));
+  localStorage.setItem('rfprova', JSON.stringify({id:b.id, mode, phrase, schema:b.schema || '', extraPhrase, extraTitle:b.extraTitle || '', category, title:b.title.trim() || category, hint:b.hint || '', bonus:1000, stage:''}));
   const v = el('div',''), gioco = el('iframe',''), chiudi = el('button','✕ Chiudi la prova', () => { v.remove(); document.body.style.overflow = ''; });
   v.id = 'provaGioco'; gioco.title = 'Prova di gioco'; gioco.allow = 'microphone; fullscreen'; gioco.src = 'index.html?test&p=0&prova';
   v.append(chiudi, gioco); document.body.append(v); document.body.style.overflow = 'hidden';
 }
 async function saveCategory(c){
   const boards = c.boards.map(b => ({...b, phrase:RF.upper(b.phrase), extraPhrase:RF.upper(b.extraPhrase)}));
-  const bad = boards.findIndex(b => !b.title.trim() || !RF.fitsMode(b.phrase, b.mode) || (b.extraPhrase && !RF.layout(b.extraPhrase)));
+  const bad = boards.findIndex(b => !b.title.trim() || !RF.fitsMode(b.phrase, b.mode, b.schema) || (b.extraPhrase && !RF.layout(b.extraPhrase)));
   if (bad >= 0) throw Error(`correggi il tabellone ${bad+1}: serve un titolo e una frase adatta.`);
-  if (!c.category.trim() || !boards.length || boards.some(b => !b.title.trim() || !RF.fitsMode(b.phrase, b.mode) || (b.extraPhrase && !RF.layout(b.extraPhrase)))) throw Error('servono nome categoria, almeno un tabellone, tutti con titolo e frase adatta.');
+  if (!c.category.trim() || !boards.length || boards.some(b => !b.title.trim() || !RF.fitsMode(b.phrase, b.mode, b.schema) || (b.extraPhrase && !RF.layout(b.extraPhrase)))) throw Error('servono nome categoria, almeno un tabellone, tutti con titolo e frase adatta.');
   await db.ref('categories/'+slug(c.category)).set({category:c.category.trim(), boards});
 }
 $('login').onsubmit = e => { e.preventDefault(); auth.signInWithEmailAndPassword('admin@ruota.app', $('pass').value).then(() => say('')).catch(fail); };

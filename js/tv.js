@@ -15,7 +15,7 @@ async function loadCats(){
     const online = RF.mock ? null : await net.get('categories').catch(() => null);
     for (const c of Object.values(online || {})) cats = [...cats.filter(x => x.category !== c.category), c];
     for (const c of cats) {
-      c.boards = c.boards.map(b => ({id:b.id || RF.boardId(c.category, b.phrase), mode:b.mode || 'classic', bonus:1000, extraPhrase:RF.upper(b.extraPhrase), extraTitle:b.extraTitle || '', category:c.category, title:b.title, hint:b.hint||'', phrase:RF.upper(b.phrase)})).filter(b => b.phrase && RF.fitsMode(b.phrase, b.mode));
+      c.boards = c.boards.map(b => ({id:b.id || RF.boardId(c.category, b.phrase), mode:b.mode || 'classic', bonus:1000, extraPhrase:RF.upper(b.extraPhrase), extraTitle:b.extraTitle || '', category:c.category, title:b.title, schema:b.schema || '', hint:b.hint||'', phrase:RF.upper(b.phrase)})).filter(b => b.phrase && RF.fitsMode(b.phrase, b.mode, b.schema));
     }
     $('cats').innerHTML = cats.map((c,i) => `<label><input type="checkbox" value="${i}" checked> ${esc(c.category)} (${c.boards.length})</label>`).join('');
   } catch(e) { $('error').textContent = 'Categorie non caricate: ' + e.message + '. Usa un server web o GitHub Pages, non file://'; }
@@ -45,6 +45,10 @@ async function createGame(boards, x = {}){
 };
 
 function publish(){
+  // millisecondi rimasti per il turno, da mostrare sui telefoni (-1 = nessun limite)
+  const S = H.S, ref = S.paused ? S.pausedAt : Date.now();
+  const corre = S.phase === 'F_PLAY' && S.runAt, fine = corre ? S.runAt + S.bank : S.turnEnd;
+  S.left = fine ? Math.max(0, Math.min(fine - ref, corre ? S.bank : Infinity)) : -1;
   localStorage.setItem(SAVE, JSON.stringify(H));
   render();
   return net.set(`rooms/${H.code}/state`, H.S);

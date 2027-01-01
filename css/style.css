@@ -292,3 +292,26 @@ body.ingame .versione{display:none}
   #giocatore strong{font-size:min(14px,4vh);line-height:1.2}
   #giocatore button{flex:1 1 0;min-height:0;padding:0 4px;font-size:min(14px,3.8vh);line-height:1.05}
 }
+
+/* telefono: pannello del giocatore */
+#pannello{border:3px solid #7787b8;border-radius:22px;background:#0b1230;padding:0 14px 14px;text-align:center}
+#pannello header{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 14px;padding:10px 0 6px;background:#0b1230;border-radius:18px 18px 0 0}
+#pannello #nome{margin:0;font-size:1.6em;overflow-wrap:anywhere}
+#secondi{font-weight:800;font-size:1.5em;font-variant-numeric:tabular-nums;border:3px solid var(--gold);color:var(--gold);border-radius:40px;padding:0 14px;white-space:nowrap}
+#secondi.poco{background:#c4122f;border-color:#fff;color:#fff;animation:blink 1s infinite}
+#pannello #me{margin:0;color:var(--muted);font-weight:700}
+#pannello #status{margin:4px 0;font-size:1.35em}#pannello #feedback{margin:0 0 10px;min-height:1.45em}
+#main{display:flex;flex-direction:column;gap:10px}
+#main button,#lettere{flex:none;width:100%;min-height:58px;border-radius:16px;font-size:1.2em;line-height:1.2}
+#main [data-a=spin]{background:#5b32a8;border-color:#b697ff}
+#lettere{background:#0b6f86;border-color:#52d6f2}
+#main [data-a=vowel]{background:#a86400;border-color:#ffc04d}
+#main [data-a=clue]{background:#ffd400;border-color:#fff0a0;color:#161200}
+#main [data-a=pass]{background:#b4451a;border-color:#ff9a6e}
+#main [data-a=guess]{background:#14804a;border-color:#57e39b}
+#main button.ora{outline:6px solid var(--gold);outline-offset:3px}
+#main{padding:4px 6px}
+#pannello #keys{margin-bottom:10px}
+#buzz{width:100%;min-height:120px;font-size:2em}
+#indietro,#fin button{width:100%;min-height:52px;margin-top:8px}
+#rename{display:block;margin:10px auto;font-size:.85em}

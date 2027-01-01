@@ -3,6 +3,8 @@ const $ = id => document.getElementById(id), {net} = RF;
 const store = RF.test ? {} : RF.mock ? sessionStorage : localStorage;
 const id = RF.test ? 'test'+RF.player : store.rfid ||= Math.random().toString(36).slice(2,10);
 let room, seat, S, players = {}, sent = -1, listening = '', stato, posti;
+// aperta = turno in cui si è toccato "Scegli consonante"; scadenza = fine del turno secondo l'orologio del telefono
+let aperta = -1, scadenza = 0, restano = -1, ultimo = '';
 
 $('room').value = new URLSearchParams(location.search).get('room') || store.rfroom || '';
 $('name').value = store.rfname || '';
@@ -27,7 +29,7 @@ $('join').onsubmit = async e => {
     net.presence(`rooms/${code}/players/${mine}/online`);
     if (listening !== code) {
       listening = code; S = null; players = {}; stato = posti = undefined;
-      net.on(`rooms/${code}/state`, v => { if (room === code) { stato = v; aggiorna(); } });
+      net.on(`rooms/${code}/state`, v => { if (room === code) { stato = v; orologio(v); aggiorna(); } });
       net.on(`rooms/${code}/players`, v => { if (room === code) { posti = v || {}; aggiorna(); } });
     } else aggiorna();
   } catch(x) { $('error').textContent = x.message; }
@@ -39,6 +41,24 @@ function aggiorna(){
   if (me && !me.id && me.online) return; // è arrivata solo la presenza
   S = stato; players = posti; render();
 }
+// La TV manda i millisecondi rimasti: così non conta se gli orologi dei due dispositivi sono diversi
+function orologio(v){
+  const ora = [room, v?.turnId, v?.left, v?.paused].join();
+  if (ora === ultimo) return;
+  ultimo = ora; restano = v?.left ?? -1; scadenza = Date.now() + restano;
+}
+function secondi(){
+  const el = $('secondi');
+  const vedo = !!S && restano >= 0 && (S.turn === seat || S.phase === 'BUZZ') && !['LOBBY','SPINNING','BOARD_SOLVED','FINISHED'].includes(S.phase);
+  el.hidden = !vedo;
+  if (!vedo) return;
+  const n = Math.ceil(Math.max(0, S.paused ? restano : scadenza - Date.now()) / 1000);
+  el.textContent = `⏱ ${n}s`;
+  el.classList.toggle('poco', n <= 10 && !S.paused);
+}
+setInterval(secondi, 200);
+$('lettere').onclick = () => { aperta = S.turnId; render(); };
+$('indietro').onclick = () => { aperta = -1; render(); };
 $('rename').onclick = () => {
   const n = prompt('Nuovo nome', players['p'+seat].name)?.trim().slice(0,18);
   if (n) { store.rfname = n; net.set(`rooms/${room}/players/p${seat}/name`, n); }
@@ -65,27 +85,54 @@ function render(){
     return;
   }
   const k = 'p'+seat, p = S.phase, my = S.turn === seat && !S.paused && !['LOBBY','FINISHED','BOARD_SOLVED','SPINNING'].includes(p);
-  $('me').textContent = `${me.name}: totale ${S.score[k]} | parziale ${S.round[k]}`;
+  $('pannello').hidden = p === 'LOBBY';
+  $('nome').textContent = me.name;
+  $('me').textContent = `Totale ${S.score[k]} | Parziale ${S.round[k]}`;
   $('status').textContent = p === 'LOBBY' ? 'Sei dentro. Attendi l’inizio.' : S.paused ? 'In pausa' : p === 'FINISHED' ? 'Partita finita' : my ? 'Tocca a te!' : 'Attendi il tuo turno';
   if (S.turn === seat && !S.paused) {
     if (p === 'SPINNING') $('status').textContent = 'La ruota gira…';
     if (p === 'PICK_CONSONANT') $('status').textContent = `${S.value} punti per lettera`;
   }
   $('feedback').textContent = S.msg;
-  $('turn').hidden = !my;
-  document.querySelector('[data-a=clue]').hidden = S.hintMode !== 'pay';
-  document.querySelector('[data-a=clue]').textContent = `💡 Compra indizio (${S.hintPrice ?? 500} totali)`;
-  const busy = sent === S.turnId, pick = /^PICK/.test(p);
-  const out = String(S.out || '').includes(seat);
+  const busy = sent === S.turnId, out = String(S.out || '').includes(seat);
   $('buzz').hidden = p !== 'BUZZ' || S.paused || out; $('buzz').disabled = busy;
   if (p === 'BUZZ' && !S.paused) $('status').textContent = out ? 'Escluso da questo tabellone' : 'Prenotati!';
-  $('turn').hidden = !my || p === 'BUZZ';
-  document.querySelector('[data-a=pass]').hidden = p === 'ANSWER' || p === 'FINAL';
-  $('main').hidden = p !== 'IDLE'; $('keys').hidden = !pick; $('solve').hidden = !['GUESSING','ANSWER','FINAL'].includes(p);
+  // i sei comandi restano sempre in vista nei round con la ruota; negli altri compaiono solo quelli che servono
+  const ruota = /^(IDLE|SPINNING|PICK_CONSONANT|PICK_VOWEL|GUESSING|BOARD_SOLVED)$/.test(p) && !['triplete','finale','ultimo'].includes(S.mode);
+  $('turn').hidden = p === 'LOBBY' || p === 'FINISHED' || p === 'BUZZ' || (!ruota && !my);
+  const lettere = my && (p === 'PICK_VOWEL' || (p === 'PICK_CONSONANT' && aperta === S.turnId));
+  const soluzione = my && ['GUESSING','ANSWER','FINAL'].includes(p);
+  $('keys').hidden = !lettere; $('solve').hidden = !soluzione;
+  $('indietro').hidden = !(lettere && p === 'PICK_CONSONANT');
   // La TV conosce la frase: il telefono controlla solo saldo e lettere gia usate
-  document.querySelector('[data-a=vowel]').textContent = `🅰️ Compra vocale (${S.cost})`;
-  if (pick) $('keys').innerHTML = [...(p === 'PICK_VOWEL' ? RF.VOWELS : RF.CONS)].map(l => `<button data-l="${l}" ${S.used.includes(l) || busy ? 'disabled' : ''}>${l}</button>`).join('');
-  $('turn').querySelectorAll('[data-a],#solve button').forEach(b => b.disabled = busy || (b.dataset.a === 'clue' && (S.hintOn || S.score[k] < (S.hintPrice ?? 500))) || (b.dataset.a === 'start' && (S.round[k] < 500 || S.initials)) || (b.dataset.a === 'vowel' && (S.round[k] < S.cost || [...RF.VOWELS].every(l => S.used.includes(l)))));
+  $('keys').innerHTML = lettere ? [...(p === 'PICK_VOWEL' ? RF.VOWELS : RF.CONS)].map(l => `<button data-l="${l}" ${S.used.includes(l) || busy ? 'disabled' : ''}>${l}</button>`).join('') : '';
+
+  const express = S.express === seat, idle = p === 'IDLE', rapida = express && p === 'PICK_CONSONANT', prezzo = S.hintPrice ?? 500;
+  const puo = {
+    spin: idle && !express,
+    vowel: (idle || rapida) && S.round[k] >= S.cost && ![...RF.VOWELS].every(l => S.used.includes(l)),
+    clue: idle && S.hintMode === 'pay' && !S.hintOn && S.score[k] >= prezzo,
+    pass: !express,
+    guess: idle || rapida,
+    start: true
+  };
+  const tasto = a => document.querySelector(`#main [data-a=${a}]`);
+  tasto('vowel').textContent = `🅰️ Compra vocale (${S.cost})`;
+  tasto('clue').textContent = `💡 Compra indizio (${prezzo})`;
+  for (const [a, ok] of Object.entries(puo)) {
+    const b = tasto(a);
+    b.hidden = !ruota || ((lettere || soluzione) && a !== 'pass');
+    b.disabled = busy || !my || (ruota && !ok);
+  }
+  if (p === 'ANSWER' || p === 'FINAL') tasto('pass').hidden = true;
+  if (!(idle && !S.initials && S.round[k] >= 500)) tasto('start').hidden = true;
+  $('lettere').hidden = !ruota || lettere || soluzione;
+  $('lettere').disabled = busy || !my || p !== 'PICK_CONSONANT';
+  $('solve').querySelectorAll('button').forEach(b => b.disabled = busy);
+  // cornice gialla sul prossimo passo
+  tasto('spin').classList.toggle('ora', !tasto('spin').disabled);
+  $('lettere').classList.toggle('ora', !$('lettere').disabled);
+  secondi();
 }
 
 if (RF.test) net.on('testRoom', code => {

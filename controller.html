@@ -6,16 +6,28 @@
   <button>Entra</button><p id="error" class="err"></p>
 </form>
 <section id="play" hidden>
-  <h2 id="me"></h2><button id="rename">Cambia nome</button>
   <div id="waiting" class="box" hidden><h2>✅ Sei dentro!</h2><p>Attendi che il conduttore avvii la partita<span class="dots">...</span></p><p id="who"></p></div>
-  <p id="status" class="big" aria-live="polite"></p><p id="feedback"></p>
-  <button data-a="buzz" id="buzz" hidden style="width:100%;min-height:120px;font-size:2em">PRENOTA</button>
-  <div id="turn" hidden>
-    <div id="main" class="row"><button data-a="spin">🎡 Gira la ruota</button><button data-a="vowel">🅰️ Compra vocale</button><button data-a="start">🔡 Chiedi l'inizio (500)</button><button data-a="clue">💡 Compra indizio</button><button data-a="guess">✅ Dai la soluzione</button></div>
-    <div id="keys" class="keys"></div>
-    <form id="solve"><input id="answer" placeholder="La tua soluzione" autocapitalize="characters" autocomplete="off"> <button>Invia</button></form>
-    <p><button data-a="pass">⏭️ Passo</button></p>
+  <div id="pannello">
+    <header><h2 id="nome"></h2><span id="secondi" role="timer" aria-label="Secondi per il turno" hidden></span></header>
+    <p id="me"></p>
+    <p id="status" class="big" aria-live="polite"></p><p id="feedback"></p>
+    <button data-a="buzz" id="buzz" hidden>PRENOTA</button>
+    <div id="turn" hidden>
+      <div id="keys" class="keys"></div>
+      <form id="solve"><input id="answer" placeholder="La tua soluzione" autocapitalize="characters" autocomplete="off"> <button>Invia</button></form>
+      <div id="main">
+        <button data-a="spin">🎡 Gira la ruota</button>
+        <button type="button" id="lettere"><span class="sigla">CNT</span> Scegli consonante</button>
+        <button data-a="vowel">🅰️ Compra vocale</button>
+        <button data-a="clue">💡 Compra indizio</button>
+        <button data-a="pass">⏭️ Passa</button>
+        <button data-a="guess">✅ Dai la soluzione</button>
+        <button data-a="start">🔡 Chiedi l'inizio (500)</button>
+      </div>
+      <button type="button" id="indietro" hidden>↩ Torna ai comandi</button>
+    </div>
   </div>
+  <button id="rename">Cambia nome</button>
 </section>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>

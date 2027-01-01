@@ -7,19 +7,37 @@ let M = null, extra = []; // partita aperta e categorie arrivate da un file
 const catNames = () => [...new Set([...cats.filter(c => !c.imported), ...extra].map(c => c.category))];
 const boardsOf = name => [...new Map([...cats.filter(c => !c.imported), ...extra].filter(c => c.category === name).flatMap(c => c.boards).map(b => [b.id, b])).values()];
 const find = id => { for (const category of catNames()) { const b = boardsOf(category).find(b => b.id === id); if (b) return {b, category}; } };
-const slot = (mode, ids = []) => ({mode, cat:find(ids[0])?.category || catNames()[0] || '', ids:Array.from({length:mode === 'triplete' || mode === 'finale' ? 3 : 1}, (_,i) => ids[i] || '')});
+const slot = (mode, ids = []) => ({mode, cat:find(ids[0])?.category || '', theme:'', ids:Array.from({length:mode === 'triplete' || mode === 'finale' ? 3 : 1}, (_,i) => ids[i] || '')});
 function open_(m = {}, id = null){
   const items = m.items || [], ids = mode => items.filter(x => x.mode === mode).map(x => x.id), rounds = [];
   for (let i = 0; i < items.length; i++) {
     const {mode} = items[i];
     if (mode === 'ultimo' || mode === 'finale') continue;
-    if (mode === 'triplete') { rounds.push(slot(mode, items.slice(i, i+3).map(x => x.id))); i += 2; }
+    if (mode === 'triplete') { rounds.push({...slot(mode, items.slice(i, i+3).map(x => x.id)), theme:items[i].theme || ''}); i += 2; }
     else rounds.push(slot(mode, [items[i].id]));
   }
   if (!items.length) rounds.push(slot('classic'), slot('classic'), slot('classic'));
   M = {id, name:m.name || '', opt:{...DEF, ...m.opt}, rounds,
     ultimo:ids('ultimo').length ? slot('ultimo', ids('ultimo')) : null, finale:ids('finale').length ? slot('finale', ids('finale')) : null};
+  M.cats = [...new Set(items.map(x => find(x.id)?.category).filter(Boolean))];
   drawMatch();
+}
+// tabellone adatto alla modalità: i CruciRuota solo al CruciRuota e viceversa
+const fits = (b, mode) => (b.mode === 'crociata') === (mode === 'crociata') && RF.fitsMode(RF.upper(b.phrase), mode, b.schema);
+function catPicker(){
+  const box = el('div',''); box.className = 'box row';
+  box.append(el('b','Categorie tra cui scegliere'));
+  for (const c of catNames()) {
+    const x = el('input',''); x.type = 'checkbox'; x.checked = M.cats.includes(c);
+    x.onchange = () => {
+      const used = [...M.rounds, M.ultimo, M.finale].filter(s => s && s.cat === c);
+      if (!x.checked && used.some(s => s.ids.some(Boolean)) && !confirm(`Togliere ${c}? I tabelloni già scelti di questa categoria verranno tolti.`)) return drawMatch();
+      if (x.checked) M.cats.push(c); else { M.cats = M.cats.filter(n => n !== c); for (const s of used) { s.cat = ''; s.ids.fill(''); } }
+      drawMatch();
+    };
+    box.append(field(c, x));
+  }
+  return box;
 }
 const sel = (entries, value, change) => { const s = document.createElement('select'); for (const [k,v] of entries) s.add(new Option(v,k)); s.value = value; s.onchange = () => change(s.value); return s; };
 const field = (label, input) => { const l = el('label', label+' '); l.append(input); return l; };
@@ -31,15 +49,23 @@ const check = (label, key) => {
 };
 function slotBox(title, s, controls = []){
   const box = el('div',''), head = el('div','');
+  const allowed = M.cats.filter(c => boardsOf(c).filter(b => fits(b, s.mode)).length >= s.ids.length);
+  if (!allowed.includes(s.cat)) { s.cat = allowed.length === 1 ? allowed[0] : ''; s.ids.fill(''); }
   box.className = 'box'; head.className = 'row'; head.append(el('b', title), ...controls,
-    sel(catNames().map(c => [c,c]), s.cat, v => { s.cat = v; s.ids.fill(''); drawMatch(); }));
+    sel([['','Scegli la categoria…'], ...allowed.map(c => [c,c])], s.cat, v => { s.cat = v; s.ids.fill(''); drawMatch(); }));
   box.append(head);
+  if (!allowed.length) box.append(el('small', !M.cats.length ? '⚠ Spunta prima almeno una categoria qui sopra.'
+    : s.mode === 'crociata' ? '⚠ Nessun CruciRuota nelle categorie spuntate.' : `⚠ Nessuna categoria spuntata ha ${s.ids.length} tabelloni adatti.`));
+  if (s.mode === 'triplete') {
+    const t = el('input',''); t.placeholder = 'Titolo che accomuna i 3 tabelloni'; t.value = s.theme; t.style.width = '100%';
+    t.oninput = () => s.theme = t.value; box.append(t);
+  }
   s.ids.forEach((id,i) => {
-    const list = boardsOf(s.cat).filter(b => b.id === id || !itemsOf().some(x => x.id === b.id));
+    const list = boardsOf(s.cat).filter(b => b.id === id || fits(b, s.mode) && !itemsOf().some(x => x.id === b.id));
     const pick = sel([['','Scegli il tabellone…'], ...list.map(b => [b.id, b.phrase])], id, v => { s.ids[i] = v; drawMatch(); });
     pick.style.maxWidth = '100%'; box.append(pick);
     const b = boardsOf(s.cat).find(b => b.id === id);
-    if (b && s.mode !== 'triplete' && !RF.fitsMode(RF.upper(b.phrase), s.mode)) box.append(el('small',' ⚠ Non adatto a questa modalità'));
+    if (b && s.mode !== 'triplete' && !RF.fitsMode(RF.upper(b.phrase), s.mode, b.schema)) box.append(el('small',' ⚠ Non adatto a questa modalità'));
     if (b && s.mode === 'raddoppio' && !b.extraPhrase) box.append(el('small',' ⚠ Manca la frase del raddoppio'));
   });
   return box;
@@ -67,11 +93,12 @@ function drawMatch(){
   opt.append(field('Bonus soluzione', sel([['fixed','Punti fissi'], ['letter','Punti per ogni lettera bianca']], M.opt.bonusType, v => { M.opt.bonusType = v; drawMatch(); })),
     M.opt.bonusType === 'letter' ? num('Punti per lettera', 'bonusLetter') : num('Punti bonus', 'bonus'));
   opt.append(num('Tempo turno (secondi, 0 = libero)', 'turn'), num('Tempo “dai la soluzione” (secondi, 0 = libero)', 'solve'));
-  root.append(base, opt);
+  root.append(base, catPicker(), opt);
   M.rounds.forEach((r,i) => {
     const move = d => { const j = i+d; if (M.rounds[j]) { [M.rounds[i], M.rounds[j]] = [M.rounds[j], r]; drawMatch(); } };
     root.append(slotBox(`Round ${i+1}`, r, [el('button','↑', () => move(-1)), el('button','↓', () => move(1)),
-      sel(Object.entries(ROUND_MODES), r.mode, v => { M.rounds[i] = {...slot(v, r.ids.filter(Boolean)), cat:r.cat}; drawMatch(); })]));
+      sel(Object.entries(ROUND_MODES), r.mode, v => { const keep = r.ids.filter(id => { const f = find(id); return f && fits(f.b, v); });
+        M.rounds[i] = {...slot(v, keep), cat:r.cat, theme:r.theme}; drawMatch(); })]));
   });
   if (M.ultimo) root.append(slotBox('Ultimo Round', M.ultimo));
   if (M.finale) root.append(slotBox('Finale: 3 tabelloni', M.finale));
@@ -85,13 +112,14 @@ function drawMatch(){
   actions.append(el('button','Chiudi', () => { if (confirm('Chiudere senza salvare?')) { M = null; extra = []; drawMatch(); } }));
   root.append(actions);
 }
-const itemsOf = () => [...M.rounds, M.ultimo, M.finale].filter(Boolean).flatMap(s => s.ids.map(id => ({id, mode:s.mode})));
+const itemsOf = () => [...M.rounds, M.ultimo, M.finale].filter(Boolean).flatMap(s => s.ids.map(id => ({id, mode:s.mode, ...(s.mode === 'triplete' && {theme:s.theme.trim()})})));
 async function saveMatch(id){
   const name = M.name.trim(), items = itemsOf(), all = items.map(it => find(it.id));
   if (!name) return say('Scrivi il nome della partita.');
   if (all.some(x => !x)) return say('Scegli tutti i tabelloni.');
+  if (M.rounds.some(r => r.mode === 'triplete' && !r.theme.trim())) return say('Scrivi il titolo di ogni Triplete.');
   if (new Set(items.map(x => x.id)).size < items.length) return say('Lo stesso tabellone è scelto due volte.');
-  if (items.some((it,i) => !RF.fitsMode(RF.upper(all[i].b.phrase), it.mode) || (it.mode === 'raddoppio' && !all[i].b.extraPhrase))) return say('Un tabellone non è adatto alla sua modalità.');
+  if (items.some((it,i) => !RF.fitsMode(RF.upper(all[i].b.phrase), it.mode, all[i].b.schema) || (it.mode === 'raddoppio' && !all[i].b.extraPhrase))) return say('Un tabellone non è adatto alla sua modalità.');
   try {
     // le categorie usate vanno online; i tabelloni di un file si uniscono a quelli già presenti
     const remap = {};

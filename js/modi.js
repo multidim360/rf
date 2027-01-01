@@ -47,7 +47,7 @@
     H.S.flipped = []; H.S.specialAt = 0;
     H.mystery = Math.random() < .5 ? ['bonus','crash'] : ['crash','bonus'];
     wheel(b.mode);
-    H.S.cross = b.mode === 'crociata' ? RF.cross(b.phrase) : null;
+    H.S.cross = b.mode === 'crociata' ? RF.cross(b.phrase, b.schema) : null;
     H.S.value = 0; H.S.express = 0; H.S.offer = 0;
     base_.loadBoard();
     if (RF.MODES[b.mode]) H.S.stage ||= RF.MODES[b.mode];
@@ -151,8 +151,8 @@
     const m = saved[$('matches').value];
     if (!m) return $('error').textContent = 'Scegli una partita.';
     const all = new Map(cats.flatMap(c => c.boards).map(b => [b.id, b]));
-    const boards = m.items.map(it => all.has(it.id) && {...all.get(it.id), mode:it.mode, stage:RF.MATCH_MODES[it.mode]});
-    if (boards.some(b => !b || !RF.fitsMode(b.phrase, b.mode))) return $('error').textContent = 'Un tabellone della partita non esiste più: correggila in admin.';
+    const boards = m.items.map(it => all.has(it.id) && {...all.get(it.id), mode:it.mode, stage:RF.MATCH_MODES[it.mode], theme:it.theme || ''});
+    if (boards.some(b => !b || !RF.fitsMode(b.phrase, b.mode, b.schema))) return $('error').textContent = 'Un tabellone della partita non esiste più: correggila in admin.';
     if (!$('matchName').value) $('matchName').value = m.name;
     const o = m.opt;
     if (o) { $('bonusType').value = o.bonusType || 'fixed'; $('bonus').value = o.bonus ?? 1000; $('bonusLetter').value = o.bonusLetter ?? 100; $('bonusType').dispatchEvent(new Event('change')); $('turnSec').value = o.turn; $('cost').value = o.cost; $('hints').value = o.hints; $('hintSec').value = o.hintSec; $('hintPrice').value = o.hintPrice; $('hints').dispatchEvent(new Event('change')); }

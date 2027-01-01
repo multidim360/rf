@@ -1,5 +1,5 @@
 // Versione del gioco: aumentare a ogni aggiornamento
-document.body.insertAdjacentHTML('beforeend', '<div class="versione">v.5.3</div>');
+document.body.insertAdjacentHTML('beforeend', '<div class="versione">v.5.7</div>');
 // Regole condivise e accesso ai dati (Firebase oppure mock locale)
 const RF = (() => {
   const VOWELS = 'AEIOU', CONS = 'BCDFGHJKLMNPQRSTVWXYZ', COLS = 14, ROWS = 4;
@@ -68,7 +68,26 @@ const RF = (() => {
   // ID stabile per i tabelloni che non ne hanno ancora uno
   const boardId = (cat, p) => 'b' + [...key(cat+'|'+p)].reduce((h,c) => (h*31 + c.charCodeAt(0)) >>> 0, 7).toString(36);
   // Incrocia le parole (max 14x10); ogni cella rimanda alla posizione nella frase
-  function cross(phrase){
+  // Schema disegnato a mano: "x,y,verso" per ogni parola, nell'ordine della frase
+  function placed(phrase, schema){
+    const pos = String(schema).split(';'), words = phrase.split(' '), grid = new Map();
+    if (pos.length !== words.length) return null;
+    let at = 0;
+    for (const [n,word] of words.entries()) {
+      const [x,y,d] = pos[n].split(',').map(Number);
+      for (const [k,l] of [...base(word)].entries()) {
+        const X = x+(d?0:k), Y = y+(d?k:0), c = grid.get(X+','+Y);
+        if (c && c.l !== l) return null;
+        if (!c) grid.set(X+','+Y, {x:X,y:Y,l,i:at+k});
+      }
+      at += word.length+1;
+    }
+    const all = [...grid.values()], mx = Math.min(...all.map(c => c.x)), my = Math.min(...all.map(c => c.y));
+    return {w:Math.max(...all.map(c => c.x))-mx+1, h:Math.max(...all.map(c => c.y))-my+1, cells:all.map(c => [c.x-mx, c.y-my, c.i])};
+  }
+  function cross(phrase, schema){
+    const mano = schema && placed(phrase, schema);
+    if (mano) return mano;
     let at = 0;
     const words = phrase.split(' ').map(w => { const o = {w:base(w), at}; at += w.length+1; return o; }).sort((a,b) => b.w.length-a.w.length);
     if (words.length < 2 || words[0].w.length > COLS) return null;
@@ -82,14 +101,19 @@ const RF = (() => {
       return ok && Math.max(...xs)-Math.min(...xs) < COLS && Math.max(...ys)-Math.min(...ys) < 10;
     };
     put(words.shift(),0,0,0);
-    const attach = o => {
+    let tries = 4000;
+    const solve = list => !list.length || list.some((o,n) => {
       for (const c of [...grid.values()]) for (let k = 0; k < o.w.length; k++) {
         const d = c.d?0:1, x = c.x-(d?0:k), y = c.y-(d?k:0);
-        if (o.w[k] === c.l && fits(o,x,y,d)) { put(o,x,y,d); return true; }
+        if (tries <= 0 || o.w[k] !== c.l || !fits(o,x,y,d)) continue;
+        tries--;
+        const prima = new Set(grid.keys()); put(o,x,y,d);
+        if (solve(list.filter((_,m) => m !== n))) return true;
+        for (const key of [...grid.keys()]) if (!prima.has(key)) grid.delete(key);
       }
       return false;
-    };
-    while (words.length) { const i = words.findIndex(attach); if (i < 0) return null; words.splice(i,1); }
+    });
+    if (!solve(words)) return null;
     const all = [...grid.values()], mx = Math.min(...all.map(c => c.x)), my = Math.min(...all.map(c => c.y));
     return {w:Math.max(...all.map(c => c.x))-mx+1, h:Math.max(...all.map(c => c.y))-my+1, cells:all.map(c => [c.x-mx, c.y-my, c.i])};
   }
@@ -97,6 +121,6 @@ const RF = (() => {
     el.classList.add('cruci'); el.style.setProperty('--n', Math.max(g.w, 9)); el.style.setProperty('--r', Math.max(...g.cells.map(c => c[1]))+1);
     el.innerHTML = g.cells.map(([x,y,i]) => `<div class="cell on" style="grid-area:${y+1}/${x+1}"><b>${chars[i] === '_' ? '' : chars[i]}</b></div>`).join('');
   }
-  const fitsMode = (p, mode) => mode === 'crociata' ? !!cross(p) : !!layout(p);
+  const fitsMode = (p, mode, schema) => mode === 'crociata' ? !!cross(p, schema) : !!layout(p);
   return {pulisci,MODES,MATCH_MODES,boardId,cross,drawCross,fitsMode,VOWELS,CONS,SEGMENTS,upper,base,key,mask,count,left,layout,drawBoard,net,mock,test,player};
 })();

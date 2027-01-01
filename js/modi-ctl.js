@@ -1,4 +1,4 @@
-// Telefono: scelta del Mistero e soluzione durante l'Express
+// Telefono: scelta del Mistero e dell'Express
 (() => {
   const base_ = render;
   render = function(){
@@ -6,13 +6,8 @@
     if (!seat || !S || S.turn !== seat || S.paused) return;
     const off = sent === S.turnId ? 'disabled' : '';
     if (S.phase === 'MYSTERY') $('fin').innerHTML = `<button data-t="tieni" ${off}>💰 Tieni ${1000*S.pending} punti</button><button data-t="gira" ${off}>❓ Gira lo spicchio (10000 o Bancarotta)</button>`;
-    const pass = document.querySelector('[data-a=pass]');
-    if (S.phase === 'EXPRESS_CHOICE') { pass.hidden = true; $('fin').innerHTML = `<button data-t="si" ${off}>🚄 Attiva Express</button><button data-t="no" ${off}>▶ Continua normale</button>`; }
-    if (S.express === seat) {
-      pass.hidden = true; $('status').textContent = '🚄 EXPRESS: un errore è bancarotta';
-      const noVowel = S.phase !== 'PICK_CONSONANT' || S.round['p'+seat] < S.cost ? 'disabled' : off;
-      if (/^PICK/.test(S.phase)) $('fin').innerHTML = `<button data-t="vowel" ${noVowel}>🅰️ Compra vocale (${S.cost})</button><button data-t="guess" ${off}>✅ Dai la soluzione</button>`;
-    }
+    if (S.phase === 'EXPRESS_CHOICE') { $('fin').innerHTML = `<button data-t="si" ${off}>🚄 Attiva Express</button><button data-t="no" ${off}>▶ Continua normale</button>`; }
+    if (S.express === seat) $('status').textContent = '🚄 EXPRESS: un errore è bancarotta';
   };
 })();
 // Telefono: "Se la sai, raddoppi"
