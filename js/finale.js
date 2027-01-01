@@ -219,3 +219,4 @@
     if (fin) $('lamps').innerHTML = lampsSvg(S);
   };
 })();
+

@@ -8,7 +8,7 @@
 <section id="play" hidden>
   <div id="waiting" class="box" hidden><h2>✅ Sei dentro!</h2><p>Attendi che il conduttore avvii la partita<span class="dots">...</span></p><p id="who"></p></div>
   <div id="pannello">
-    <header><h2 id="nome"></h2><span id="secondi" role="timer" aria-label="Secondi per il turno" hidden></span></header>
+    <header><h2 id="nome"></h2><span id="secondi" role="timer" aria-label="Secondi per il turno" hidden></span><button type="button" id="annulla" aria-label="Torna indietro" hidden>✕</button></header>
     <p id="me"></p>
     <p id="status" class="big" aria-live="polite"></p><p id="feedback"></p>
     <button data-a="buzz" id="buzz" hidden>PRENOTA</button>
@@ -21,6 +21,7 @@
         <button data-a="vowel">🅰️ Compra vocale</button>
         <button data-a="clue">💡 Compra indizio</button>
         <button data-a="pass">⏭️ Passa</button>
+        <button type="submit" form="solve" id="inviaSol" hidden>✅ Invia</button>
         <button data-a="guess">✅ Dai la soluzione</button>
         <button data-a="start">🔡 Chiedi l'inizio (500)</button>
       </div>

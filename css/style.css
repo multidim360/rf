@@ -321,3 +321,12 @@ body.ingame .versione{display:none}
 #buzz{width:100%;min-height:120px;font-size:2em}
 #indietro,#fin button{width:100%;min-height:52px;margin-top:8px}
 #rename{display:block;margin:10px auto;font-size:.85em}
+
+/* telefono: X in alto a destra e Invia al posto di Passa */
+#pannello header #annulla{flex:none;margin-left:auto;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;font-size:24px}
+#inviaSol{background:#14804a;border-color:#57e39b;grid-column:1/-1}
+
+/* tabellone largo quanto lo schermo (--bw calcolata in effetti.js); caselle al massimo quadrate */
+#game .board:not(.cruci){width:min(var(--bw,1524px),calc(var(--bh)*3.5 + 12px))}
+#game #campo .stage{max-width:none!important}
+#game #ranking:not(:empty){left:calc(50% - 600px)}

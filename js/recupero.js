@@ -95,3 +95,22 @@
   $('resume').onclick = () => resumeWith(JSON.parse(localStorage.getItem(SAVE)));
   if (sessionStorage.getItem('rfmoved')) { sessionStorage.removeItem('rfmoved'); $('error').textContent = 'La partita è passata su un’altra TV.'; }
 })();
+
+// La X del telefono annulla il tentativo di soluzione e riporta ai comandi di prima
+(() => {
+  const avanti = act;
+  act = function(a){
+    const S = H.S;
+    if (a.type === 'annulla') {
+      if (S.phase !== 'GUESSING' || !S.indietro || S.paused || a.turnId !== S.turnId || a.seat !== S.turn || players['p'+a.seat]?.id !== a.id) return;
+      const {fase, msg, resto} = S.indietro;
+      phase(fase, msg);
+      // il tempo del turno riparte da dov'era, non da capo
+      if (resto) S.turnEnd = Date.now() + resto;
+      return publish();
+    }
+    const prima = {fase:S.phase, msg:S.msg, resto:S.turnEnd ? Math.max(1000, S.turnEnd - Date.now()) : 0};
+    avanti(a);
+    if (a.type === 'guess' && prima.fase !== 'GUESSING' && H.S.phase === 'GUESSING') H.S.indietro = prima;
+  };
+})();

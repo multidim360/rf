@@ -16,15 +16,20 @@
     // il resto della schermata si scala nello spazio che rimane
     const bh = innerHeight*.605, board = $('board');
     game.style.minHeight = '0';
+    game.style.width = '1600px';
     const resto = game.offsetHeight - board.offsetHeight + 12;
     // a destra resta libero lo spazio dei comandi giocatore (tutto sullo stesso dispositivo)
     const pannello = $('giocatore'), largo = innerWidth - (pannello && !pannello.hidden ? pannello.offsetWidth+16 : 0);
     const s = Math.min(largo/1600*Math.min(zoom,1), Math.max(1, spazio-bh)/resto);
     game.style.setProperty('--bh', bh/s+'px');
+    // il gioco occupa tutta la larghezza (anche sui 16:9) e il tabellone si allarga con lui
+    const w = largo/s;
+    game.style.width = w+'px';
+    game.style.setProperty('--bw', w-72+'px');
     const h = spazio/s;
     game.style.minHeight = h+'px';
     game.style.transform = `scale(${s})`;
-    game.style.left = Math.max(0, (largo-1600*s)/2)+'px';
+    game.style.left = Math.max(0, (largo-w*s)/2)+'px';
     // i punteggi totali restano al centro dello schermo, su tutta la larghezza
     const totali = $('totals'), ridotto = largo < innerWidth;
     totali.style.width = ridotto ? innerWidth/s+'px' : '';

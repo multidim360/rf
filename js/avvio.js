@@ -63,3 +63,37 @@
   const adatta = () => setup.style.setProperty('--s', Math.min(innerWidth/1600, innerHeight/900));
   addEventListener('resize', adatta); adatta();
 })();
+
+// Partita automatica: round speciali a scelta. Ordine: classici e speciali, poi Ultimo Round, per ultima la Finale
+(() => {
+  const SPECIALI = {rapido:'Express', mistero:'Mistero', crociata:'CruciRuota', cinema:'Cinema', raddoppio:'Se la sai, raddoppi', triplete:'Triplete (3 tabelloni)', ultimo:'Ultimo Round', finale:'Finale: Ruota dei Campioni (3 tabelloni)'};
+  $('create').insertAdjacentHTML('beforebegin', `<div class="box row" id="speciali"><h2>Round speciali</h2>${Object.entries(SPECIALI).map(([k,v]) => `<label><input type="checkbox" value="${k}"> ${v}</label>`).join('')}<small>Si aggiungono ai tabelloni classici indicati in “Tabelloni”.</small></div>`);
+  const mescola = a => { for (let i = a.length-1; i > 0; i--) { const j = Math.random()*(i+1)|0; [a[i],a[j]] = [a[j],a[i]]; } return a; };
+
+  $('create').onclick = () => {
+    const pool = mescola([...document.querySelectorAll('#cats :checked')].flatMap(x => cats[x.value].boards));
+    if (!pool.length) return $('error').textContent = 'Scegli almeno una categoria.';
+    const scelti = [...document.querySelectorAll('#speciali :checked')].map(x => x.value), usati = new Set(), mancano = [];
+    const adatto = (b, mode) => (b.mode === 'crociata') === (mode === 'crociata') && RF.fitsMode(b.phrase, mode, b.schema)
+      && (!['cinema','raddoppio'].includes(mode) || !!b.extraPhrase);
+    const prendi = (mode, n) => {
+      // prima i tabelloni pensati per quella modalità; per i gruppi da 3, se possibile la stessa categoria
+      let liberi = pool.filter(b => !usati.has(b) && adatto(b, mode)).sort((a,b) => (b.mode === mode) - (a.mode === mode));
+      if (n > 1) { const uguali = liberi.map(b => liberi.filter(x => x.category === b.category)).find(g => g.length >= n); if (uguali) liberi = uguali; }
+      if (liberi.length < n) { mancano.push(SPECIALI[mode] || 'Classico'); return []; }
+      return liberi.slice(0, n).map(b => (usati.add(b), {...b, mode, stage:mode === 'classic' ? '' : RF.MATCH_MODES[mode], theme:''}));
+    };
+    // gli speciali scelgono per primi perché hanno meno tabelloni adatti
+    const gruppi = Object.fromEntries(scelti.map(m => [m, prendi(m, m === 'triplete' || m === 'finale' ? 3 : 1)]));
+    // con pochi tabelloni si giocano i classici disponibili
+    const liberi = pool.filter(b => !usati.has(b) && adatto(b, 'classic')).length;
+    const classici = prendi('classic', Math.min(Math.max(1, +$('nBoards').value || 1), Math.max(1, liberi)));
+    if (mancano.length) return $('error').textContent = `Non ci sono abbastanza tabelloni adatti per: ${mancano.join(', ')}. Spunta altre categorie o togli il round.`;
+    // il primo è sempre un classico, gli speciali si distribuiscono tra gli altri
+    const speciali = mescola(scelti.filter(m => m !== 'ultimo' && m !== 'finale'));
+    const giro = [], ogni = classici.length / (speciali.length + 1);
+    classici.forEach((b,i) => { giro.push(b); while (speciali.length && (i+1) >= ogni*(giro.filter(x => x.mode !== 'classic' && x.mode !== 'triplete').length + giro.filter(x => x.mode === 'triplete').length/3 + 1)) giro.push(...gruppi[speciali.shift()]); });
+    for (const m of speciali) giro.push(...gruppi[m]);
+    createGame([...giro, ...(gruppi.ultimo || []), ...(gruppi.finale || [])]);
+  };
+})();

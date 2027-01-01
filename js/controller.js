@@ -59,6 +59,7 @@ function secondi(){
 setInterval(secondi, 200);
 $('lettere').onclick = () => { aperta = S.turnId; render(); };
 $('indietro').onclick = () => { aperta = -1; render(); };
+$('annulla').onclick = () => send('annulla');
 $('rename').onclick = () => {
   const n = prompt('Nuovo nome', players['p'+seat].name)?.trim().slice(0,18);
   if (n) { store.rfname = n; net.set(`rooms/${room}/players/p${seat}/name`, n); }
@@ -129,6 +130,12 @@ function render(){
   $('lettere').hidden = !ruota || lettere || soluzione;
   $('lettere').disabled = busy || !my || p !== 'PICK_CONSONANT';
   $('solve').querySelectorAll('button').forEach(b => b.disabled = busy);
+  // mentre tenta la soluzione: Invia al posto di Passa, X in alto a destra per tornare indietro
+  const tenta = my && p === 'GUESSING';
+  if (tenta) tasto('pass').hidden = true;
+  $('inviaSol').hidden = $('annulla').hidden = !tenta;
+  $('inviaSol').disabled = $('annulla').disabled = busy;
+  $('solve').querySelector('button:not(#mic)').hidden = tenta;
   // cornice gialla sul prossimo passo
   tasto('spin').classList.toggle('ora', !tasto('spin').disabled);
   $('lettere').classList.toggle('ora', !$('lettere').disabled);
