@@ -19,14 +19,17 @@
   $('sinistra').append($('helpBtn'));
   document.body.insertAdjacentHTML('beforeend', '<div id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden><h2 id="helpTitle"></h2><ul id="helpRules"></ul><button id="helpClose">▶ Torna al gioco</button></div>');
   let paused = false;
-  $('helpBtn').onclick = () => {
+  function open(auto){
     const [icon, name, rules] = ROUND[kind()];
     $('helpTitle').textContent = `${icon} ${name}`;
     $('helpRules').innerHTML = rules(H.S).map(r => `<li>${r}</li>`).join('');
     // mette in pausa solo se il gioco stava andando
     if (!H.S.paused && H.S.phase !== 'FINISHED') { $('pause').click(); paused = true; }
-    $('help').hidden = false; $('helpClose').focus();
-  };
+    $('helpClose').textContent = auto ? '▶ Inizia il round' : '▶ Torna al gioco';
+    // il menu partita riprende il focus dopo la pausa: lo spostiamo qui subito dopo
+    $('help').hidden = false; setTimeout(() => $('helpClose').focus(), 60);
+  }
+  $('helpBtn').onclick = () => open(false);
   function close(){
     $('help').hidden = true;
     if (paused && H.S.paused) $('pause').click();
@@ -41,5 +44,10 @@
     if (!H || H.S.phase === 'LOBBY') return;
     const k = kind(), [icon, name] = ROUND[k];
     $('targa').className = 'targa-'+k; $('targa').textContent = `${icon} ${name}`;
+    // spiegazione automatica: al primo round e alla prima volta di ogni modalità speciale
+    if (H.S.phase !== 'FINISHED' && !H.explained?.includes(k) && (H.S.idx === 0 || k !== 'classic')) {
+      H.explained = [...(H.explained || []), k];
+      setTimeout(() => open(true));
+    }
   };
 })();

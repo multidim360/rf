@@ -128,7 +128,7 @@ body.ingame #game{position:absolute;width:1600px;min-height:900px;padding:8px 24
 #toolbar #hintBtn{background:#ffd400;border-color:#fff0a0;color:#161200}
 #toolbar [data-cmd=skip]{background:#5b32a8;border-color:#b697ff}
 #toolbar [data-cmd=end]{background:#b4451a;border-color:#ff9a6e}
-#toolbar [data-cmd=reset]{background:#a3162f;border-color:#ff7189}
+#toolbar #newGame{background:#14804a;border-color:#57e39b}
 #toolbar button:hover:not(:disabled){filter:brightness(1.2)}
 /* icone disegnate: freccia del mouse e microfono */
 .icona{width:1.25em;height:1.25em;vertical-align:middle;display:inline-block}
@@ -157,3 +157,13 @@ body.ingame #game{position:absolute;width:1600px;min-height:900px;padding:8px 24
 #help{position:fixed;inset:0;z-index:45;background:#050b24f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:4vh 6vw;overflow:auto}
 #help h2{font-size:min(7vw,9vh);margin:0;text-transform:uppercase}#help ul{font-size:min(2.6vw,4.2vh);max-width:1400px;line-height:1.45;margin:0}
 #help button{font-size:min(2.4vw,4vh)}
+/* disposizione TV */
+#testa{display:flex;align-items:center;gap:18px;margin:2px 90px 6px;min-height:70px}
+#game #testa #msg{margin:0;flex:1}#testa #targa{white-space:nowrap}
+#game #scores,#game .catbar{margin-left:90px;margin-right:90px}
+#campo{display:grid;grid-template-columns:minmax(0,1fr) 920px minmax(0,1fr);gap:18px;align-items:start}
+#campo .stage{width:100%;margin-top:6px}
+#chiamate,#errate{color:var(--muted);font-size:calc(1.15em*var(--t,1));letter-spacing:.08em;margin-top:40px}
+#chiamate{text-align:right}
+#game #lamps:not([hidden]) ~ #campo{grid-template-columns:minmax(0,1fr) 740px minmax(0,1fr)}
+#toolbar #progress{position:absolute;left:50%;transform:translateX(-50%);margin:0;font-size:clamp(13px,1.1vw,20px);font-weight:700;color:var(--muted);background:#12235a;padding:6px 12px;border-radius:6px;white-space:nowrap}

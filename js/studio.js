@@ -25,12 +25,12 @@ async function load(){
 }
 function options(select, value){
   select.innerHTML = '';
-  cats.forEach((c,i) => select.add(new Option(`${c.category || 'Senza nome'} (${c.boards.length})`, i)));
+  cats.forEach((c,i) => { if (select.id !== 'mCat' || !c.imported) select.add(new Option(`${c.imported ? '📂 File: ' : ''}${c.category || 'Senza nome'} (${c.boards.length})`, i)); });
   select.value = value;
 }
 function drawBoards(){
   const c = cats[cur] ||= {category:'', boards:[]};
-  options($('cat'), cur); $('catName').value = c.category; $('list').innerHTML = '';
+  options($('cat'), cur); $('catName').value = c.category; $('discard').hidden = !c.imported; $('conflict').hidden = true; $('list').innerHTML = '';
   c.boards.forEach((b,i) => {
     const box = el('div',''), preview = el('div',''), note = el('small',''), row = el('div','');
     box.className = 'box'; row.className = 'row'; preview.className = 'board'; note.className = 'err';
@@ -51,7 +51,7 @@ function drawBoards(){
   });
 }
 function drawMatch(){
-  const all = new Map(cats.flatMap(c => c.boards.map(b => [b.id, {...b, category:c.category}])));
+  const all = new Map(cats.filter(c => !c.imported).flatMap(c => c.boards.map(b => [b.id, {...b, category:c.category}])));
   $('picked').innerHTML = '';
   match.items.forEach((it,i) => {
     const b = all.get(it.id), row = el('p',''), move = d => { const j = i+d; if (match.items[j]) { [match.items[i], match.items[j]] = [match.items[j], it]; drawMatch(); } };
@@ -62,7 +62,8 @@ function drawMatch(){
     if (b && it.mode === 'raddoppio' && !b.extraPhrase) row.append(el('small','⚠ Manca la frase del raddoppio (scheda Tabelloni)'));
     $('picked').append(row);
   });
-  const sel = +$('mCat').value || 0;
+  const first = Math.max(0, cats.findIndex(c => !c.imported));
+  const chosen = $('mCat').value, sel = chosen && cats[chosen] && !cats[chosen].imported ? +chosen : first;
   options($('mCat'), sel); $('pool').innerHTML = '';
   for (const b of cats[sel]?.boards || []) {
     const row = el('p',''); row.append(el('button','+', () => { match.items.push({id:b.id, mode:b.mode}); drawMatch(); }), ' '+b.phrase); $('pool').append(row);
@@ -77,6 +78,8 @@ function drawMatch(){
 }
 async function saveCategory(c){
   const boards = c.boards.map(b => ({...b, phrase:RF.upper(b.phrase), extraPhrase:RF.upper(b.extraPhrase)}));
+  const bad = boards.findIndex(b => !b.title.trim() || !RF.fitsMode(b.phrase, b.mode) || (b.extraPhrase && !RF.layout(b.extraPhrase)));
+  if (bad >= 0) throw Error(`correggi il tabellone ${bad+1}: serve un titolo e una frase adatta.`);
   if (!c.category.trim() || !boards.length || boards.some(b => !b.title.trim() || !RF.fitsMode(b.phrase, b.mode) || (b.extraPhrase && !RF.layout(b.extraPhrase)))) throw Error('servono nome categoria, almeno un tabellone, tutti con titolo e frase adatta.');
   await db.ref('categories/'+slug(c.category)).set({category:c.category.trim(), boards});
 }
@@ -89,13 +92,56 @@ $('mCat').onchange = drawMatch;
 $('catName').oninput = () => cats[cur].category = $('catName').value;
 $('newCat').onclick = () => { cur = cats.push({category:'', boards:[]})-1; drawBoards(); };
 $('add').onclick = () => { cats[cur].boards.push({id:newId(), title:'', phrase:'', hint:'', mode:'classic'}); drawBoards(); };
-$('save').onclick = () => saveCategory(cats[cur]).then(() => { say('Categoria salvata.'); drawBoards(); }).catch(fail);
+// ---- Salvataggio online, esportazione e file esterni ----
+const same = b => RF.key(b.phrase);
+// mode: 'over' sostituisce i tabelloni, 'merge' li aggiunge a quelli esistenti
+function combine(target, source, mode){
+  const old = target.boards, used = new Set();
+  const incoming = source.boards.map(b => {
+    const match = old.find(o => !used.has(o) && o.id === b.id) || old.find(o => !used.has(o) && same(o) === same(b));
+    if (match) used.add(match);
+    // l'ID esistente resta, così le partite salvate continuano a funzionare
+    return {...b, id: match ? match.id : b.id};
+  });
+  if (mode === 'over') return incoming;
+  const updated = old.map(o => incoming.find(b => b.id === o.id) || o);
+  return [...updated, ...incoming.filter(b => !old.some(o => o.id === b.id))];
+}
+async function store(c, target, mode){
+  const result = {category:c.category.trim(), boards: target ? combine(target, c, mode) : c.boards};
+  await saveCategory(result);
+  cats = cats.filter(x => x !== c && x !== target);
+  cur = cats.push(result)-1;
+  drawBoards();
+  say(`Salvata online: ${result.category}, ${result.boards.length} tabelloni.`);
+}
+const conflictOf = c => cats.find(x => x !== c && !x.imported && slug(x.category) === slug(c.category));
+$('save').onclick = () => {
+  const c = cats[cur], target = conflictOf(c);
+  if (!target) return store(c, null).catch(fail);
+  $('conflictText').textContent = `Esiste già la categoria “${target.category}” con ${target.boards.length} tabelloni; tu ne stai salvando ${c.boards.length}. Sovrascrivi li sostituisce; Unisci li aggiunge e aggiorna quelli con la stessa frase.`;
+  $('conflict').hidden = false; $('overwrite').focus();
+};
+for (const [id,mode] of [['overwrite','over'],['merge','merge']]) $(id).onclick = () => {
+  const c = cats[cur], target = conflictOf(c);
+  if (mode === 'over' && !confirm(`Sostituire i ${target.boards.length} tabelloni di ${target.category}?`)) return;
+  store(c, target, mode).catch(fail);
+};
+$('cancel').onclick = () => $('conflict').hidden = true;
+$('discard').onclick = () => { if (confirm('Chiudere il file? Le modifiche non salvate si perdono.')) { cats.splice(cur,1); cur = 0; drawBoards(); } };
 $('export').onclick = () => {
-  const a = el('a',''); a.href = URL.createObjectURL(new Blob([JSON.stringify(cats[cur], null, 2)], {type:'application/json'}));
-  a.download = slug(cats[cur].category)+'.json'; a.click();
+  const c = cats[cur], a = el('a','');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({category:c.category, boards:c.boards}, null, 2)], {type:'application/json'}));
+  a.download = slug(c.category)+'.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 $('import').onchange = async e => {
-  try { const c = withIds(JSON.parse(await e.target.files[0].text())); cur = cats.push(c)-1; drawBoards(); say('Importata: premi Salva categoria.'); } catch(x) { fail(x); }
+  try {
+    const json = JSON.parse(await e.target.files[0].text());
+    if (typeof json.category !== 'string' || !Array.isArray(json.boards)) throw Error('il file deve contenere "category" e "boards".');
+    cur = cats.push({...withIds(json), imported:true})-1; drawBoards();
+    say('File aperto: controlla i tabelloni, poi premi Salva online.');
+  } catch(x) { fail(x); }
+  e.target.value = '';
 };
 $('mNew').onclick = () => { match = {id:null, items:[]}; $('mName').value = ''; drawMatch(); };
 // controlla composizione e ordine di Triplete, Ultimo Round e Finale
@@ -109,7 +155,7 @@ function orderError(items, all){
   if (u.length > 1 || (u.length && u[0] !== n-f.length-1)) return 'Può esserci un solo Ultimo Round: per ultimo, o subito prima della Finale.';
 }
 $('mSave').onclick = async () => {
-  const name = $('mName').value.trim(), all = new Map(cats.flatMap(c => c.boards.map(b => [b.id, {b,c}])));
+  const name = $('mName').value.trim(), all = new Map(cats.filter(c => !c.imported).flatMap(c => c.boards.map(b => [b.id, {b,c}])));
   if (!name || !match.items.length || match.items.some(it => !all.has(it.id) || !RF.fitsMode(RF.upper(all.get(it.id).b.phrase), it.mode) || (it.mode === 'raddoppio' && !all.get(it.id).b.extraPhrase))) return say('Servono un nome e tabelloni adatti alla modalità scelta.');
   const wrong = orderError(match.items, all);
   if (wrong) return say(wrong);

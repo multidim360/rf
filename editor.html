@@ -5,9 +5,10 @@
 <main id="app" hidden>
 <nav class="row"><button id="tabB">Tabelloni</button><button id="tabM">Partite</button></nav>
 <section id="secB">
-  <div class="box row"><select id="cat"></select><button id="newCat">Nuova categoria</button><label>Importa .json <input id="import" type="file" accept=".json"></label></div>
+  <div class="box row"><select id="cat"></select><button id="newCat">Nuova categoria</button><button id="export">⬇ Esporta JSON della categoria</button><label>📂 Apri file JSON <input id="import" type="file" accept=".json,application/json"></label></div>
   <label>Nome categoria <input id="catName"></label><div id="list"></div>
-  <div class="row"><button id="add">+ Tabellone</button><button id="save">Salva categoria</button><button id="export">Scarica JSON</button></div>
+  <div class="row"><button id="add">+ Tabellone</button><button id="save">Salva online</button><button id="discard" hidden>Chiudi file senza salvare</button></div>
+  <div id="conflict" class="box" role="alertdialog" hidden><p id="conflictText"></p><div class="row"><button id="overwrite">Sovrascrivi</button><button id="merge">Unisci</button><button id="cancel">Annulla</button></div></div>
 </section>
 <section id="secM" hidden>
   <div class="box row"><input id="mName" placeholder="Nome della partita"><button id="mSave">Salva partita</button><button id="mNew">Nuova</button></div>

@@ -7,6 +7,13 @@
   $('regia').append(...row.children); row.remove();
   for (const id of ['zoomOut','zoomIn','fullmode','navmode']) if ($(id)) $('vista').append($(id));
 
+  // al posto di Reset: a partita finita si torna al menu
+  $('regia').querySelector('[data-cmd=reset]').remove();
+  $('regia').insertAdjacentHTML('beforeend', '<button id="newGame" hidden>🏠 Torna al menu</button>');
+  $('newGame').onclick = () => { localStorage.removeItem(SAVE); RF.net.set(`rooms/${H.code}`, null).then(() => location.reload()); };
+  // omino con freccia: cambio giocatore
+  $('passTurn').innerHTML = '<svg class="icona" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="7" cy="6" r="3.5"/><path d="M1 21v-4a6 6 0 0 1 12 0v4z"/><path d="M13 9h5V5.5l5.5 5-5.5 5V12h-5z"/></svg> Passa turno';
+
   function menu(open){
     $('regia').hidden = !open; $('menuBtn').setAttribute('aria-expanded', open);
     (open ? $('pause') : $('menuBtn')).focus({preventScroll:true});
@@ -24,11 +31,12 @@
     const paused = H?.S.paused;
     label('#pause', paused ? '▶' : '⏸', paused ? 'Riprendi' : 'Pausa');
     $('pause').classList.toggle('ripresa', !!paused);
-    label('#passTurn', '⏭', 'Passa turno');
     label('#hintBtn', '💡', 'Mostra indizio');
     label('[data-cmd=skip]', '⏩', 'Salta tabellone');
     label('[data-cmd=end]', '⏹', 'Termina partita');
-    label('[data-cmd=reset]', '↺', 'Reset');
+    const finished = H?.S.phase === 'FINISHED';
+    $('newGame').hidden = !finished;
+    for (const s of ['#pause','[data-cmd=skip]','[data-cmd=end]']) bar.querySelector(s).hidden = finished;
     $('sinistra').hidden = $('game').hidden;
     if ($('game').hidden) $('regia').hidden = true;
   }
