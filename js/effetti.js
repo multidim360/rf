@@ -2,7 +2,7 @@
 (() => {
   const base_ = render, num = n => Math.round(n).toLocaleString('it-IT', {useGrouping:'always'});
   const game = $('game');
-  let zoom = +localStorage.getItem('rfzoom') || 1, prev = null, travaso = null;
+  let zoom = 1, prev = null, travaso = null;
 
   // il gioco è disegnato su 1600x900 e scalato per stare nello schermo
   function fit(){

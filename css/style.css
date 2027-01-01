@@ -199,9 +199,12 @@ body.ingame #game #campo#campo{grid-template-columns:1fr;grid-template-areas:"ta
 #help.indizio ul{list-style:none;padding:0;text-align:center;font-size:min(4.5vw,7vh)}
 
 /* giocatore di turno: cornice a striscia LED che pulsa */
-#game .total.active{border-color:#eaffff;box-shadow:0 0 0 5px #00f0ff,0 0 14px 7px #00f0ff,0 0 34px 10px #0090ff,inset 0 0 14px #00f0ff;animation:neon 1.1s ease-in-out infinite alternate}
-@keyframes neon{from{box-shadow:0 0 0 3px #00b8d4,0 0 6px 3px #00b8d4,0 0 12px 4px #0060c0,inset 0 0 4px #00b8d4}}
-@media (prefers-reduced-motion:reduce){#game .total.active{animation:none}}
+/* si anima solo l'opacità di un alone separato: così le scritte non vengono ridisegnate e non "pulsano" */
+#game .total{position:relative}
+#game .total.active{border-color:#eaffff;box-shadow:0 0 0 3px #00b8d4,0 0 8px 4px #0060c0}
+#game .total.active::after{content:'';position:absolute;inset:-3px;pointer-events:none;box-shadow:0 0 0 5px #00f0ff,0 0 14px 7px #00f0ff,0 0 34px 10px #0090ff,inset 0 0 14px #00f0ff;will-change:opacity;animation:neon 1.1s ease-in-out infinite alternate}
+@keyframes neon{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#game .total.active::after{animation:none}}
 
 /* tutti dalla TV: menu giocatore e scelta di lettere o soluzione */
 #giocatore{position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:31;width:clamp(190px,18vw,340px);max-height:calc(100vh - 150px);overflow:auto;display:flex;flex-direction:column;gap:1.2vh;background:#0b1230;border:2px solid #7787b8;border-radius:14px;padding:10px;text-align:center}
@@ -330,3 +333,16 @@ body.ingame .versione{display:none}
 #game .board:not(.cruci){width:min(var(--bw,1524px),calc(var(--bh)*3.5 + 12px))}
 #game #campo .stage{max-width:none!important}
 #game #ranking:not(:empty){left:calc(50% - 600px)}
+
+/* ruota a tutto schermo: copre anche la barra dei controlli, resta un piccolo bordo sopra e sotto */
+body > #wheelview .wheelbox{width:min(96vw,94vh);margin:0}
+body > #wheelview #spinText{position:absolute;left:1vw;top:50%;transform:translateY(-50%);width:calc((100vw - 94vh)/2 - 2vw);text-align:center;font-size:min(3.4vw,6vh);font-weight:800;color:var(--gold)}
+@media (max-aspect-ratio:13/10){body > #wheelview #spinText{left:0;top:auto;bottom:2vh;transform:none;width:100%}}
+
+/* tasti zoom tolti */
+#zoomIn,#zoomOut{display:none!important}
+
+/* consonanti o vocali finite */
+.fx.finite{background:#071a55e6}.fx.finite b{color:var(--gold);font-size:8vw;text-align:center;padding:0 4vw}
+#finite{margin:0;text-align:center;font-weight:800;font-size:22px;line-height:1.2;color:var(--gold)}
+#finite:empty{display:none}

@@ -112,7 +112,7 @@
       else return;
       return publish();
     }
-    // consonante chiamata sullo spicchio Express: se c'è, si può scegliere
+    // consonante chiamata sullo spicchio Express: se c'è, l'Express è obbligatorio
     if (S.offer === S.turnId && a.type === 'letter') {
       const wrong = S.wrong.length, turn = S.turn, l = a.value;
       // prima consonante assente: bancarotta
@@ -120,7 +120,7 @@
         S.used += l; S.wrong += l; crash(`${l} non c’è.`); return publish();
       }
       base_.act(a);
-      if (S.turn === turn && S.phase === 'IDLE' && S.wrong.length === wrong) { phase('EXPRESS_CHOICE', 'Attivi la modalità Express?'); publish(); }
+      if (S.turn === turn && S.phase === 'IDLE' && S.wrong.length === wrong) { S.express = turn; S.value = 500; ask('Modalità Express attivata: un errore è bancarotta!'); publish(); }
       return;
     }
     base_.act(a);
