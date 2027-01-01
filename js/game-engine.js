@@ -1,5 +1,5 @@
 // Versione del gioco: aumentare a ogni aggiornamento
-document.body.insertAdjacentHTML('beforeend', '<div class="versione">v.3.8</div>');
+document.body.insertAdjacentHTML('beforeend', '<div class="versione">v.3.10</div>');
 // Regole condivise e accesso ai dati (Firebase oppure mock locale)
 const RF = (() => {
   const VOWELS = 'AEIOU', CONS = 'BCDFGHJKLMNPQRSTVWXYZ', COLS = 14, ROWS = 4;
