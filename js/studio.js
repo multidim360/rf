@@ -70,32 +70,6 @@ function provaGioco(c, b, mode){
   v.id = 'provaGioco'; gioco.title = 'Prova di gioco'; gioco.allow = 'microphone; fullscreen'; gioco.src = 'index.html?test&p=0&prova';
   v.append(chiudi, gioco); document.body.append(v); document.body.style.overflow = 'hidden';
 }
-function drawMatch(){
-  const all = new Map(cats.filter(c => !c.imported).flatMap(c => c.boards.map(b => [b.id, {...b, category:c.category}])));
-  $('picked').innerHTML = '';
-  match.items.forEach((it,i) => {
-    const b = all.get(it.id), row = el('p',''), move = d => { const j = i+d; if (match.items[j]) { [match.items[i], match.items[j]] = [match.items[j], it]; drawMatch(); } };
-    row.className = 'row';
-    row.append(el('span', `${i+1}. ${b ? b.category+': '+b.phrase : 'Tabellone eliminato'}`), modeSelect(it.mode, v => { it.mode = v; drawMatch(); }, RF.MATCH_MODES),
-      el('button','↑', () => move(-1)), el('button','↓', () => move(1)), el('button','✕', () => { match.items.splice(i,1); drawMatch(); }));
-    if (b && !RF.fitsMode(RF.upper(b.phrase), it.mode)) row.append(el('small','⚠ Non adatto a questa modalità'));
-    if (b && it.mode === 'raddoppio' && !b.extraPhrase) row.append(el('small','⚠ Manca la frase del raddoppio (scheda Tabelloni)'));
-    $('picked').append(row);
-  });
-  const first = Math.max(0, cats.findIndex(c => !c.imported));
-  const chosen = $('mCat').value, sel = chosen && cats[chosen] && !cats[chosen].imported ? +chosen : first;
-  options($('mCat'), sel); $('pool').innerHTML = '';
-  for (const b of cats[sel]?.boards || []) {
-    const row = el('p',''); row.append(el('button','+', () => { match.items.push({id:b.id, mode:b.mode}); drawMatch(); }), ' '+b.phrase); $('pool').append(row);
-  }
-  $('saved').innerHTML = '';
-  for (const [id,m] of Object.entries(matches)) {
-    const row = el('p', `${m.name} (${m.items.length}) `);
-    row.append(el('button','Modifica', () => { match = {id, items:m.items.map(x => ({...x}))}; $('mName').value = m.name; drawMatch(); }), ' ',
-      el('button','Elimina', () => confirm(`Eliminare ${m.name}?`) && db.ref('partite/'+id).remove().then(load).catch(fail)));
-    $('saved').append(row);
-  }
-}
 async function saveCategory(c){
   const boards = c.boards.map(b => ({...b, phrase:RF.upper(b.phrase), extraPhrase:RF.upper(b.extraPhrase)}));
   const bad = boards.findIndex(b => !b.title.trim() || !RF.fitsMode(b.phrase, b.mode) || (b.extraPhrase && !RF.layout(b.extraPhrase)));
@@ -108,7 +82,6 @@ auth.onAuthStateChanged(u => { $('login').hidden = !!u; $('app').hidden = !u; if
 $('tabB').onclick = () => { $('secB').hidden = false; $('secM').hidden = true; drawBoards(); };
 $('tabM').onclick = () => { $('secB').hidden = true; $('secM').hidden = false; drawMatch(); };
 $('cat').onchange = () => { cur = +$('cat').value; drawBoards(); };
-$('mCat').onchange = drawMatch;
 $('catName').oninput = () => cats[cur].category = $('catName').value;
 $('newCat').onclick = () => { cur = cats.push({category:'', boards:[]})-1; drawBoards(); };
 $('add').onclick = () => { cats[cur].boards.push({id:newId(), title:'', phrase:'', hint:'', mode:'classic'}); drawBoards(); };
@@ -162,28 +135,4 @@ $('import').onchange = async e => {
     say('File aperto: controlla i tabelloni, poi premi Salva online.');
   } catch(x) { fail(x); }
   e.target.value = '';
-};
-$('mNew').onclick = () => { match = {id:null, items:[]}; $('mName').value = ''; drawMatch(); };
-// controlla composizione e ordine di Triplete, Ultimo Round e Finale
-function orderError(items, all){
-  const at = m => items.flatMap((it,i) => it.mode === m ? [i] : []), t = at('triplete'), u = at('ultimo'), f = at('finale'), n = items.length;
-  for (let i = 0; i < t.length; i += 3) {
-    const g = t.slice(i, i+3);
-    if (g.length < 3 || g[2]-g[0] !== 2 || new Set(g.map(j => all.get(items[j].id).c)).size > 1) return 'Il Triplete richiede 3 tabelloni di fila della stessa categoria.';
-  }
-  if (f.length && (f.length !== 3 || f[0] !== n-3)) return 'La Finale richiede 3 tabelloni, in fondo alla partita.';
-  if (u.length > 1 || (u.length && u[0] !== n-f.length-1)) return 'Può esserci un solo Ultimo Round: per ultimo, o subito prima della Finale.';
-}
-$('mSave').onclick = async () => {
-  const name = $('mName').value.trim(), all = new Map(cats.filter(c => !c.imported).flatMap(c => c.boards.map(b => [b.id, {b,c}])));
-  if (!name || !match.items.length || match.items.some(it => !all.has(it.id) || !RF.fitsMode(RF.upper(all.get(it.id).b.phrase), it.mode) || (it.mode === 'raddoppio' && !all.get(it.id).b.extraPhrase))) return say('Servono un nome e tabelloni adatti alla modalità scelta.');
-  const wrong = orderError(match.items, all);
-  if (wrong) return say(wrong);
-  try {
-    // le categorie usate vanno online, così gli ID restano stabili; la partita contiene solo ID e modalità
-    for (const c of new Set(match.items.map(it => all.get(it.id).c))) await saveCategory(c);
-    match.id ||= 'm' + Date.now();
-    await db.ref('partite/'+match.id).set({name, items:match.items});
-    say('Partita salvata.'); await load();
-  } catch(e) { fail(e); }
 };

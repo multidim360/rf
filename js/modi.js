@@ -23,7 +23,7 @@
   function expressAct(a){
     const S = H.S, k = 'p'+S.turn, p = H.boards[S.idx].phrase, picking = /^PICK/.test(S.phase);
     if (a.type === 'vowel' && S.phase === 'PICK_CONSONANT' && S.round[k] >= S.cost) { phase('PICK_VOWEL', 'Express: scelta della vocale.'); S.turnEnd = 0; }
-    else if (a.type === 'guess' && picking) { phase('GUESSING', `${nameOf(S.turn)} prova la soluzione…`); S.turnEnd = 0; }
+    else if (a.type === 'guess' && picking) { phase('GUESSING', `${nameOf(S.turn)} prova la soluzione…`); if (H.opt.solve === undefined) S.turnEnd = 0; }
     else if (a.type === 'letter' && picking) {
       const vowel = S.phase === 'PICK_VOWEL', l = a.value;
       if (typeof l !== 'string' || l.length !== 1 || !(vowel ? RF.VOWELS : RF.CONS).includes(l) || S.used.includes(l)) return;
@@ -154,6 +154,8 @@
     const boards = m.items.map(it => all.has(it.id) && {...all.get(it.id), mode:it.mode, stage:RF.MATCH_MODES[it.mode]});
     if (boards.some(b => !b || !RF.fitsMode(b.phrase, b.mode))) return $('error').textContent = 'Un tabellone della partita non esiste più: correggila in admin.';
     if (!$('matchName').value) $('matchName').value = m.name;
-    await createGame(boards);
+    const o = m.opt;
+    if (o) { $('bonusType').value = o.bonusType || 'fixed'; $('bonus').value = o.bonus ?? 1000; $('bonusLetter').value = o.bonusLetter ?? 100; $('bonusType').dispatchEvent(new Event('change')); $('turnSec').value = o.turn; $('cost').value = o.cost; $('hints').value = o.hints; $('hintSec').value = o.hintSec; $('hintPrice').value = o.hintPrice; $('hints').dispatchEvent(new Event('change')); }
+    await createGame(boards, o);
   };
 })();

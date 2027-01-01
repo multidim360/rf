@@ -67,6 +67,7 @@ function render(){
   $('feedback').textContent = S.msg;
   $('turn').hidden = !my;
   document.querySelector('[data-a=clue]').hidden = S.hintMode !== 'pay';
+  document.querySelector('[data-a=clue]').textContent = `Compra indizio (${S.hintPrice ?? 500} totali)`;
   const busy = sent === S.turnId, pick = /^PICK/.test(p);
   const out = String(S.out || '').includes(seat);
   $('buzz').hidden = p !== 'BUZZ' || S.paused || out; $('buzz').disabled = busy;
@@ -77,7 +78,7 @@ function render(){
   // La TV conosce la frase: il telefono controlla solo saldo e lettere gia usate
   document.querySelector('[data-a=vowel]').textContent = `Compra vocale (${S.cost})`;
   if (pick) $('keys').innerHTML = [...(p === 'PICK_VOWEL' ? RF.VOWELS : RF.CONS)].map(l => `<button data-l="${l}" ${S.used.includes(l) || busy ? 'disabled' : ''}>${l}</button>`).join('');
-  $('turn').querySelectorAll('[data-a],#solve button').forEach(b => b.disabled = busy || (b.dataset.a === 'clue' && (S.hintOn || S.score[k] < 500)) || (b.dataset.a === 'start' && (S.round[k] < 500 || S.initials)) || (b.dataset.a === 'vowel' && (S.round[k] < S.cost || [...RF.VOWELS].every(l => S.used.includes(l)))));
+  $('turn').querySelectorAll('[data-a],#solve button').forEach(b => b.disabled = busy || (b.dataset.a === 'clue' && (S.hintOn || S.score[k] < (S.hintPrice ?? 500))) || (b.dataset.a === 'start' && (S.round[k] < 500 || S.initials)) || (b.dataset.a === 'vowel' && (S.round[k] < S.cost || [...RF.VOWELS].every(l => S.used.includes(l)))));
 }
 
 if (RF.test) net.on('testRoom', code => {

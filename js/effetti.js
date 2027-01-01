@@ -17,12 +17,18 @@
     const bh = innerHeight*.605, board = $('board');
     game.style.minHeight = '0';
     const resto = game.offsetHeight - board.offsetHeight + 12;
-    const s = Math.min(innerWidth/1600*Math.min(zoom,1), Math.max(1, spazio-bh)/resto);
+    // a destra resta libero lo spazio dei comandi giocatore (tutto sullo stesso dispositivo)
+    const pannello = $('giocatore'), largo = innerWidth - (pannello && !pannello.hidden ? pannello.offsetWidth+16 : 0);
+    const s = Math.min(largo/1600*Math.min(zoom,1), Math.max(1, spazio-bh)/resto);
     game.style.setProperty('--bh', bh/s+'px');
     const h = spazio/s;
     game.style.minHeight = h+'px';
     game.style.transform = `scale(${s})`;
-    game.style.left = Math.max(0, (innerWidth-1600*s)/2)+'px';
+    game.style.left = Math.max(0, (largo-1600*s)/2)+'px';
+    // i punteggi totali restano al centro dello schermo, su tutta la larghezza
+    const totali = $('totals'), ridotto = largo < innerWidth;
+    totali.style.width = ridotto ? innerWidth/s+'px' : '';
+    totali.style.marginLeft = ridotto ? -(parseFloat(game.style.left)/s + parseFloat(getComputedStyle(game).paddingLeft))+'px' : '';
     game.style.top = Math.max(0, (spazio-h*s)/2)+'px';
   }
   for (const [id,label,title,step] of [['zoomOut','−','Riduci',-.05],['zoomIn','+','Ingrandisci',.05]]) {

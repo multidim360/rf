@@ -7,8 +7,12 @@
     <label>Partita, minuti (0 = libera) <input id="gameMin" type="number" min="0" value="0"></label>
     <label>Turno, secondi (0 = libero) <input id="turnSec" type="number" min="0" value="30"></label>
     <label>Costo vocale (parziale) <input id="cost" type="number" min="0" value="500"></label>
-    <label>Bonus soluzione <input id="bonus" type="number" min="0" value="1000"></label>
-    <label>Indizi <select id="hints"><option value="none">Nessuno</option><option value="now">Subito visibile</option><option value="host">Dal conduttore</option><option value="time">Dopo 120 secondi</option><option value="half">A metà tabellone risolto</option><option value="pay">A pagamento (500 punti totali)</option></select></label>
+    <label>Bonus soluzione <select id="bonusType"><option value="fixed">Punti fissi</option><option value="letter">Per ogni lettera bianca</option></select></label>
+    <label>Punti bonus <input id="bonus" type="number" min="0" value="1000"></label>
+    <label hidden>Punti per lettera <input id="bonusLetter" type="number" min="0" value="100"></label>
+    <label>Indizi <select id="hints"><option value="none">Nessuno</option><option value="now">Subito visibile</option><option value="host">Dal conduttore</option><option value="time">Dopo un tempo</option><option value="half">A metà tabellone risolto</option><option value="pay">A pagamento</option></select></label>
+    <label id="hintSecBox" hidden>Indizio dopo, secondi <input id="hintSec" type="number" min="1" value="120"></label>
+    <label id="hintPriceBox" hidden>Costo indizio (punti totali) <input id="hintPrice" type="number" min="0" value="500"></label>
   </div>
   <button id="create">Crea partita</button> <button id="resume" hidden>Riprendi la partita salvata</button>
   <p id="error" class="err"></p><p><a href="?test" style="color:#ffc93c">Modalità test (TV e 3 giocatori)</a></p>

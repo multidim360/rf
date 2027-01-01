@@ -79,7 +79,7 @@
     return {state, found:revealed.length, revealed, status:!revealed.length ? 'absent' : cells.some(c => c.state === 'hidden') ? 'found' : 'solved'};
   }
 
-  // Disegno: 56 caselle; apostrofi e punteggiatura sono segni sul bordo, non caselle
+  // Disegno: 56 caselle; apostrofi e punteggiatura stanno nel blu, non nelle caselle
   function render(el, state, onReveal){
     const grid = Array.from({length:ROWS*COLS}, () => ({ch:null, pre:'', post:''}));
     for (const c of state.cells) {
@@ -87,16 +87,34 @@
       if (c.side) g[c.side] += c.ch;
       else g.ch = c.state === 'hidden' ? '_' : c.ch;
     }
+    // ogni segno vive nel blu, sul confine fra due colonne: mai dentro la casella bianca
+    const marks = grid.map(() => ({l:'', r:'', gl:false, gr:false, mid:false}));
+    grid.forEach((g,i) => {
+      const col = i % COLS, white = j => grid[j].ch !== null;
+      if (g.pre) {
+        if (!col) { marks[i].l += g.pre; marks[i].gl = true; }
+        else if (white(i-1)) { marks[i].l += g.pre; marks[i].mid = marks[i].gl = marks[i-1].gr = true; }
+        else marks[i-1].r += g.pre;
+      }
+      if (g.post) {
+        if (col === COLS-1) { marks[i].r += g.post; marks[i].gr = true; }
+        else if (white(i+1)) { marks[i+1].l += g.post; marks[i+1].mid = marks[i+1].gl = marks[i].gr = true; }
+        else marks[i+1].l += g.post;
+      }
+    });
+    const height = m => m === '?' ? 'ask' : m === '!' ? 'bang' : m === '?!' ? 'askbang' : APOSTROPHES.includes(m[0]) || '"«»“”'.includes(m[0]) ? 'top' : ',.…'.includes(m[0]) ? 'bottom' : 'middle';
     if (el.children.length !== grid.length) el.innerHTML = '<div class="cell"><b></b></div>'.repeat(grid.length);
     grid.forEach((g,i) => {
-      const cell = el.children[i], b = cell.firstChild, sig = (g.ch ?? ' ')+'|'+g.pre+'|'+g.post;
+      const cell = el.children[i], b = cell.firstChild, m = marks[i], sig = [g.ch ?? ' ', m.l, m.r, m.gl, m.gr, m.mid].join('|');
       if (cell.dataset.sig === sig) return;
       const flip = cell.dataset.c === '_' && g.ch && g.ch !== '_';
       cell.dataset.sig = sig; cell.dataset.c = g.ch ?? ' ';
-      const corner = g.ch === null && [0, COLS-1, COLS*(ROWS-1), COLS*ROWS-1].includes(i);
-      cell.className = 'cell' + (g.ch !== null ? ' on' : '') + (flip ? ' flip' : '') + (corner ? ' corner' : '');
+      const corner = g.ch === null && !m.l && !m.r && [0, COLS-1, COLS*(ROWS-1), COLS*ROWS-1].includes(i);
+      cell.className = 'cell' + (g.ch !== null ? ' on' : '') + (flip ? ' flip' : '') + (corner ? ' corner' : '')
+        + (m.gl ? ' gap-l' : '') + (m.gr ? ' gap-r' : '') + (m.mid ? ' mid' : '')
+        + (m.l ? ' l-'+height(m.l) : '') + (m.r ? ' r-'+height(m.r) : '');
       b.textContent = g.ch === '_' || g.ch === null ? '' : g.ch;
-      b.dataset.pre = g.pre; b.dataset.post = g.post;
+      cell.dataset.l = m.l; cell.dataset.r = m.r;
       if (flip) onReveal?.(cell, g.ch);
     });
   }

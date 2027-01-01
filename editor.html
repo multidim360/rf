@@ -11,13 +11,12 @@
   <div id="conflict" class="box" role="alertdialog" hidden><p id="conflictText"></p><div class="row"><button id="overwrite">Sovrascrivi</button><button id="merge">Unisci</button><button id="cancel">Annulla</button></div></div>
 </section>
 <section id="secM" hidden>
-  <div class="box row"><input id="mName" placeholder="Nome della partita"><button id="mSave">Salva partita</button><button id="mNew">Nuova</button></div>
-  <div class="box"><h2>Tabelloni scelti</h2><p><small>Triplete: 3 di fila, stessa categoria. Ultimo Round: 1, prima della Finale. Finale: 3, in fondo.</small></p><div id="picked"></div></div>
-  <div class="box"><h2>Aggiungi da una categoria</h2><select id="mCat"></select><div id="pool"></div></div>
-  <div class="box"><h2>Partite salvate</h2><div id="saved"></div></div>
+  <div class="box row"><select id="saved" aria-label="Partite salvate"></select><button id="mEdit">Modifica</button><button id="mExport">Esporta</button><button id="mDel">Elimina</button></div>
+  <div class="box row"><button id="mNew">+ Crea nuova partita</button><label>📂 Importa partita esterna <input id="mImport" type="file" accept=".json,application/json"></label></div>
+  <div id="config"></div>
 </section>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="js/firebase-config.js"></script><script src="js/board.js"></script><script src="js/game-engine.js"></script><script src="js/studio.js"></script></body></html>
+<script src="js/firebase-config.js"></script><script src="js/board.js"></script><script src="js/game-engine.js"></script><script src="js/studio.js"></script><script src="js/partite.js"></script></body></html>

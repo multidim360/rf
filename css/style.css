@@ -205,14 +205,14 @@ body.ingame #game #campo#campo{grid-template-columns:1fr;grid-template-areas:"ta
 @media (prefers-reduced-motion:reduce){#game .total.active{animation:none}}
 
 /* tutti dalla TV: menu giocatore e scelta di lettere o soluzione */
-#giocatore{position:absolute;left:10px;bottom:100%;display:flex;flex-direction:column;gap:8px;background:#0b1230;border:2px solid #7787b8;border-radius:14px;padding:12px;pointer-events:auto;max-height:80vh;overflow:auto;text-align:center}
-#toolbar #plBtn{background:#1f3a93}
-#toolbar [data-g=spin]{background:#5b32a8;border-color:#b697ff}
-#toolbar [data-g=lettere]{background:#0b6f86;border-color:#52d6f2}
-#toolbar [data-g=vowel]{background:#a86400;border-color:#ffc04d}
-#toolbar [data-g=clue]{background:#ffd400;border-color:#fff0a0;color:#161200}
-#toolbar [data-g=pass]{background:#b4451a;border-color:#ff9a6e}
-#toolbar [data-g=guess]{background:#14804a;border-color:#57e39b}
+#giocatore{position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:31;width:clamp(190px,18vw,340px);max-height:calc(100vh - 150px);overflow:auto;display:flex;flex-direction:column;gap:1.2vh;background:#0b1230;border:2px solid #7787b8;border-radius:14px;padding:10px;text-align:center}
+#giocatore button{flex:none;min-height:max(44px,6.5vh);padding:.3em .5em;font-size:clamp(14px,1.25vw,24px);line-height:1.2}
+#giocatore [data-g=spin]{background:#5b32a8;border-color:#b697ff}
+#giocatore [data-g=lettere]{background:#0b6f86;border-color:#52d6f2}
+#giocatore [data-g=vowel]{background:#a86400;border-color:#ffc04d}
+#giocatore [data-g=clue]{background:#ffd400;border-color:#fff0a0;color:#161200}
+#giocatore [data-g=pass]{background:#b4451a;border-color:#ff9a6e}
+#giocatore [data-g=guess]{background:#14804a;border-color:#57e39b}
 #scelta{position:fixed;inset:0;z-index:44;background:#050b24f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:3vh 4vw;text-align:center}
 #scelta h2{font-size:min(4.5vw,7vh)}
 #griglia{display:grid;grid-template-columns:repeat(7,min(11vw,14vh));gap:1.4vh}
@@ -226,14 +226,54 @@ body.ingame #game #campo#campo{grid-template-columns:1fr;grid-template-areas:"ta
 #toolbar #prenotaBtn{background:#c4122f;border-color:#fff;font-size:clamp(18px,1.8vw,32px);padding:.4em 1.4em}
 #targa.targa-spareggio{background:#c4122f}
 
-/* apostrofi e punteggiatura: agganciati al bordo della casella, non occupano colonne */
-.cell b{position:relative}
-.cell b::before,.cell b::after{position:absolute;top:2%;font-size:.75em;line-height:1;color:#0b0d14}
-.cell b::before{content:attr(data-pre);left:4%}
-.cell b::after{content:attr(data-post);right:4%;top:auto;bottom:6%}
-.cell b[data-post^="'"]::after{top:2%;bottom:auto}
+/* apostrofi e punteggiatura: nel blu, fuori dalle caselle bianche; non occupano colonne */
+.cell{position:relative}
+.cell.gap-l,.cell.gap-r{background:linear-gradient(#0c2597,#123fc0)}
+.cell.gap-l{padding-left:17%}
+.cell.gap-r{padding-right:17%}
+.cell::before,.cell::after{position:absolute;z-index:1;font:800 min(48cqh,60cqw)/1 Montserrat,Arial,sans-serif;color:#fff;white-space:nowrap;pointer-events:none}
+.cell::before{content:attr(data-l);left:3%}
+.cell::after{content:attr(data-r);right:3%}
+.cell.mid::before{left:0;transform:translateX(-50%)}
+.cell.l-top::before,.cell.r-top::after{top:6%}
+.cell.l-middle::before,.cell.r-middle::after{top:calc(50% - .5em)}
+.cell.l-bottom::before,.cell.r-bottom::after{bottom:8%}
+
+/* ! e ? alti quanto la casella e stretti come la virgola: disegnati, così il tratto resta pieno */
+.cell.l-ask::before,.cell.r-ask::after,.cell.l-bang::before,.cell.r-bang::after,.cell.l-askbang::before,.cell.r-askbang::after{content:'';top:8%;height:84%;background:center/contain no-repeat}
+.cell.l-ask::before,.cell.r-ask::after{aspect-ratio:17/60;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 60' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13C4 2 13 2 13 15C13 25 8 25 8 39M8 55v1'/%3E%3C/svg%3E")}
+.cell.l-bang::before,.cell.r-bang::after{aspect-ratio:8/60;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 60' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5V39M4 55v1'/%3E%3C/svg%3E")}
+.cell.l-askbang::before,.cell.r-askbang::after{aspect-ratio:25/60;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 25 60' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13C4 2 13 2 13 15C13 25 8 25 8 39M8 55v1'/%3E%3Cpath d='M20 5V39M20 55v1'/%3E%3C/svg%3E")}
+.cell.r-ask.gap-r,.cell.r-bang.gap-r,.cell.r-askbang.gap-r{padding-right:28%}
 
 /* admin: prova di gioco a tutto schermo */
 #provaGioco{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--bg)}
 #provaGioco button{align-self:flex-start;margin:6px}
 #provaGioco iframe{flex:1;width:100%;border:0}
+
+/* avvio partita TV: foglio 16:9 */
+#setup{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--s,1));zoom:1!important;display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-rows:auto minmax(0,1fr);gap:12px 28px;padding:24px 32px 76px;font-size:20px;overflow:hidden}
+#setup header{grid-column:1/-1;display:flex;align-items:center;gap:24px}
+#setup header h1{margin:0;font-size:44px;color:var(--gold);text-transform:uppercase}
+#setup main{min-height:0;overflow:auto;padding:4px}
+#setup main h2{font-size:42px;text-align:center;margin:0 0 16px}
+#setup .scelte{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px}
+#setup .scelta{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;height:360px;border-radius:22px;background:linear-gradient(160deg,#1f3a93,#0d1b52);border:3px solid #4560b8}
+#setup .scelta:hover,#setup .scelta:focus{border-color:var(--gold)}
+#setup .scelta span{font-size:90px;line-height:1.1}#setup .scelta b{font-size:34px;line-height:1.2}#setup .scelta small{color:var(--muted);font-size:21px;font-weight:500}
+#setup #posto{display:flex;align-items:center;gap:16px}#posto #nomiTv{flex:1;flex-wrap:nowrap}#posto input{flex:1;min-width:0}
+#posto:not([hidden]) + .scelte .scelta{height:300px}
+#setup .dati{display:flex;gap:24px;flex-wrap:wrap}#setup .dati p{margin:0 0 4px}
+#setup .due{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:stretch}
+#setup #cats{max-height:150px;overflow:auto}
+#setup #passo4 .box{padding:8px 14px;margin:6px 0;font-size:18px}#setup #passo4 .box h2{font-size:22px;text-align:left;margin:0 0 4px}
+#passo4 input[type=number]{width:110px}#passo4 input,#passo4 select{padding:.3em .6em}
+#setup #create{width:100%;min-height:64px;font-size:28px;background:#14804a;border-color:#57e39b}
+#setup aside{min-height:0;overflow:auto;background:var(--panel);border:2px solid #7787b8;border-radius:16px;padding:18px;text-align:center}
+#setup aside p{color:var(--muted);margin:.3em 0 1em}
+#setup aside .box{background:none;margin:18px 0 0;text-align:left}#setup aside .row{flex-direction:column;align-items:stretch}#setup aside .row>*{width:100%}
+#setup aside #resume{width:100%;min-height:64px;background:#14804a;border-color:#57e39b}
+#posto b{white-space:nowrap}#posto #nomiTv{min-width:0}
+#setup .dati{flex-wrap:nowrap}#setup .dati p{flex:1;min-width:0}#setup .dati label{display:block}#setup .dati input{display:block;width:100%}
+#toolbar #progress:empty{display:none}
+body:has(#setup:not([hidden])) :is(#zoomIn,#zoomOut){display:none}

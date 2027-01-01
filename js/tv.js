@@ -27,10 +27,19 @@ $('create').onclick = async () => {
   for (let i = pool.length-1; i > 0; i--) { const j = Math.random()*(i+1)|0; [pool[i],pool[j]] = [pool[j],pool[i]]; }
   createGame(pool.slice(0, Math.max(1, +$('nBoards').value || 1)));
 };
-async function createGame(boards){
+// i campi dell'indizio compaiono solo per la scelta che li usa
+const hintFields = () => { $('hintSecBox').hidden = $('hints').value !== 'time'; $('hintPriceBox').hidden = $('hints').value !== 'pay'; };
+$('hints').addEventListener('change', hintFields); hintFields();
+const bonusFields = () => {
+  const letter = $('bonusType').value === 'letter';
+  $('bonus').closest('label').hidden = letter; $('bonusLetter').closest('label').hidden = !letter;
+};
+$('bonusType').onchange = bonusFields;
+async function createGame(boards, x = {}){
+  const hintPrice = x.hintPrice ?? Math.max(0, +$('hintPrice').value || 0), hintSec = x.hintSec ?? (+$('hintSec').value || 120);
   const code = Array.from({length:6}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
-  H = {code, boards, opt:{game:+$('gameMin').value*60000, turn:+$('turnSec').value*1000, cost:+$('cost').value, bonus:+$('bonus').value, hints:$('hints').value},
-    S:{phase:'LOBBY', turn:1, turnId:0, idx:0, total:boards.length, hintMode:$('hints').value, out:'', buste:0, used:'', wrong:'', angle:0, cost:+$('cost').value,
+  H = {code, boards, opt:{game:+$('gameMin').value*60000, turn:+$('turnSec').value*1000, cost:+$('cost').value, bonus:+$('bonus').value, bonusType:$('bonusType').value, bonusLetter:+$('bonusLetter').value, hints:$('hints').value, solve:x.solve === undefined ? undefined : x.solve*1000, hintPrice, hintSec},
+    S:{phase:'LOBBY', turn:1, turnId:0, idx:0, total:boards.length, hintMode:$('hints').value, hintPrice, out:'', buste:0, used:'', wrong:'', angle:0, cost:+$('cost').value,
        round:{p1:0,p2:0,p3:0}, score:{p1:0,p2:0,p3:0}, jolly:{p1:0,p2:0,p3:0}, value:0, msg:'', paused:false}};
   try { await publish(); open_(); if (RF.test) net.set('testRoom', code); } catch(e) { $('error').textContent = 'Firebase: ' + e.message; }
 };
@@ -58,7 +67,8 @@ function open_(){
 // Cambia fase: turnId invalida i doppi click
 function phase(p, msg){
   const S = H.S; S.phase = p; S.turnId++; if (msg !== undefined) S.msg = msg;
-  S.turnEnd = H.opt.turn && ['IDLE','PICK_CONSONANT','PICK_VOWEL','GUESSING'].includes(p) ? Date.now()+H.opt.turn : 0;
+  const solving = p === 'GUESSING' && H.opt.solve !== undefined;
+  S.turnEnd = solving ? (H.opt.solve ? Date.now()+H.opt.solve : 0) : H.opt.turn && ['IDLE','PICK_CONSONANT','PICK_VOWEL','GUESSING'].includes(p) ? Date.now()+H.opt.turn : 0;
 }
 const nameOf = n => players['p'+n]?.name || 'Giocatore '+n;
 function next(why){
@@ -157,7 +167,7 @@ function hintDue(){
 
 function loadBoard(){
   const b = H.boards[H.S.idx];
-  Object.assign(H.S, {used:'', wrong:'', category:b.category, title:b.title, hint:'', hintOn:false, hintAt:H.opt.hints === 'time' ? Date.now()+120000 : 0, mask:RF.mask(b.phrase,''), round:{p1:0,p2:0,p3:0}, nextAt:0, jollyTaken:false, initials:false});
+  Object.assign(H.S, {used:'', wrong:'', category:b.category, title:b.title, hint:'', hintOn:false, hintAt:H.opt.hints === 'time' ? Date.now()+(H.opt.hintSec ?? 120)*1000 : 0, mask:RF.mask(b.phrase,''), round:{p1:0,p2:0,p3:0}, nextAt:0, jollyTaken:false, initials:false});
   if (H.opt.hints === 'now') showHint();
   const S = H.S; Object.assign(S, {mode:b.mode || 'classic', stage:b.stage || '', out:''});
   S.flashLeft = 0; S.flashing = false;
@@ -185,7 +195,7 @@ function solved(){
   if (S.mode === 'finale') {
     S.buste++; S.mask = b.phrase; phase('BOARD_SOLVED', 'Esatto! Busta sbloccata.'); S.nextAt = Date.now()+5000; return;
   }
-  const bonus = isBuzz(S.mode) || S.mode === 'ultimo' ? b.bonus : H.opt.bonus, partial = S.round[k], win = bonus + partial;
+  const bonus = isBuzz(S.mode) || S.mode === 'ultimo' ? b.bonus : H.opt.bonusType === 'letter' ? H.opt.bonusLetter * (RF.base(b.phrase).match(/[A-Z]/g) || []).length : H.opt.bonus, partial = S.round[k], win = bonus + partial;
   if (S.mode === 'ultimo') H.finalist = S.turn;
   S.score[k] += win; S.mask = H.boards[S.idx].phrase;
   phase('BOARD_SOLVED', `${nameOf(S.turn)} risolve! Bonus ${bonus} + parziale ${partial} = ${win} punti.`);
@@ -238,8 +248,8 @@ function act(a){
     if (!S.mask.includes('_')) solved();
     else phase('IDLE', `${nameOf(S.turn)} chiede l’inizio.`);
   }
-  else if (a.type === 'clue' && S.phase === 'IDLE' && H.opt.hints === 'pay' && !S.hintOn && S.score[k] >= 500) {
-    S.score[k] -= 500; showHint(); phase('IDLE', `${nameOf(S.turn)} compra l’indizio.`);
+  else if (a.type === 'clue' && S.phase === 'IDLE' && H.opt.hints === 'pay' && !S.hintOn && S.score[k] >= (H.opt.hintPrice ?? 500)) {
+    S.score[k] -= H.opt.hintPrice ?? 500; showHint(); phase('IDLE', `${nameOf(S.turn)} compra l’indizio.`);
   }
   else if (a.type === 'guess' && S.phase === 'IDLE') phase('GUESSING', `${nameOf(S.turn)} prova la soluzione…`);
   else if (a.type === 'letter' && /^PICK/.test(S.phase)) {

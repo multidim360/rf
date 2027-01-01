@@ -7,28 +7,22 @@
   ($('back') || $('setup').firstElementChild).after($('modo'));
   $('modo').onchange = () => $('nomiTv').hidden = !$('modoTv').checked;
 
-  $('sinistra').insertAdjacentHTML('beforeend', '<button id="plBtn" aria-expanded="false" hidden>🙋 Menu giocatore</button>');
   $('sinistra').insertAdjacentHTML('beforeend', '<button id="prenotaBtn" hidden>🔔 Prenota</button>');
-  $('toolbar').insertAdjacentHTML('beforeend', '<div id="giocatore" hidden></div>');
-  document.body.insertAdjacentHTML('beforeend', `<div id="scelta" role="dialog" aria-modal="true" aria-labelledby="sceltaTitolo" hidden><h2 id="sceltaTitolo"></h2>
+  document.body.insertAdjacentHTML('beforeend', `<div id="giocatore" role="group" aria-label="Comandi del giocatore" hidden></div><div id="scelta" role="dialog" aria-modal="true" aria-labelledby="sceltaTitolo" hidden><h2 id="sceltaTitolo"></h2>
     <div id="griglia"></div>
     <form id="tvSolve"><input type="text" id="tvAnswer" placeholder="Scrivi la soluzione" autocapitalize="characters" autocomplete="off"><button type="button" id="tvMic" aria-label="Detta la soluzione"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button><button>✅ Invia</button></form>
     <p id="tvNota"></p><button type="button" id="sceltaChiudi">✕ Chiudi</button></div>`);
 
-  let aperta = null, turno = 0, avvio = false, rec = null;
+  let aperta = null, turno = 0, avvio = false, rec = null, disegnato = '';
   const manda = (type, value = '') => { const S = H.S; act({seat:S.turn, id:players['p'+S.turn]?.id, turnId:S.turnId, type, value}); };
   const PICK = /^(PICK_CONSONANT|PICK_VOWEL|DOUBLE_PICK|ULT_LETTER|F_PICK)$/, SOLVE = /^(GUESSING|ANSWER|FINAL|DOUBLE_PLAY|ULT_SOLVE|F_PLAY)$/;
   const lettere = S => PICK.test(S.phase) || (S.phase === 'F_PLAY' && S.fname === 'Ruba secondi');
 
-  function menu(open){
-    $('giocatore').hidden = !open; $('plBtn').setAttribute('aria-expanded', open);
-    if (open) { $('regia').hidden = true; disegnaMenu(); $('giocatore').querySelector('button:not(:disabled)')?.focus(); }
-  }
   function disegnaMenu(){
     const S = H.S, p = S.phase, k = 'p'+S.turn, idle = p === 'IDLE', off = S.paused || p === 'FINISHED';
     const b = (g, testo, ok, v = '') => `<button data-g="${g}" data-v="${v}" ${ok && !off ? '' : 'disabled'}>${testo}</button>`;
     let h = `<strong>${esc(players[k]?.name || '')}</strong>`;
-    if (p !== 'BUZZ') {
+    {
       const express = S.express === S.turn;
       h += b('spin', '🎡 Gira la ruota', idle && !express)
         + b('lettere', '<span class="sigla">CNT</span> Scegli consonante', p === 'PICK_CONSONANT')
@@ -48,7 +42,12 @@
         h += S.open >= 0 ? b('keep', `✉️ Tengo ${S.shown[S.open]} punti`, true) + (free.length > 1 ? b('other', '🔁 Apro un’altra', true) : '') : free.map(i => b('open', `✉️ Apri busta ${i+1}`, true, i)).join('');
       }
     }
-    $('giocatore').innerHTML = h;
+    // si ridisegna solo se cambia, senza perdere la selezione del telecomando
+    const box = $('giocatore');
+    if (h === disegnato) return;
+    const scelto = box.contains(document.activeElement) ? document.activeElement.dataset.g : null;
+    box.innerHTML = disegnato = h;
+    if (scelto) (box.querySelector(`[data-g="${scelto}"]:not(:disabled)`) || box.querySelector('button:not(:disabled)'))?.focus();
   }
   function chiudi(){
     // chiuso senza assegnare la prenotazione: il tabellone riprende
@@ -87,17 +86,14 @@
   }
 
   $('prenotaBtn').onclick = () => {
-    menu(false); aperta = 'prenota';
+    aperta = 'prenota';
     // il gioco si ferma mentre il conduttore assegna il turno
     if (H.S.paused) disegnaScelta(); else $('pause').click();
     setTimeout(() => $('griglia').querySelector('button:not(:disabled)')?.focus(), 60);
   };
-  $('plBtn').onclick = () => menu($('giocatore').hidden);
-  $('menuBtn').addEventListener('click', () => menu(false));
   $('giocatore').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     const g = b.dataset.g, S = H.S;
-    menu(false);
     // il gioco si ferma mentre il conduttore assegna il turno
     if (g === 'lettere') return scelta('lettere');
     if (g === 'vowel') { if (S.phase !== 'PICK_VOWEL') manda('vowel'); return scelta('lettere'); }
@@ -130,7 +126,7 @@
     $('tvNota').textContent = 'Parla, controlla il testo e premi Invia.'; $('tvMic').classList.add('ascolta'); rec.start();
   };
   $('sceltaChiudi').onclick = chiudi;
-  addEventListener('keydown', e => { if (e.key === 'Escape') { chiudi(); menu(false); } });
+  addEventListener('keydown', e => { if (e.key === 'Escape') chiudi(); });
 
   const base_ = render;
   render = function(){
@@ -151,10 +147,12 @@
     // nel Triplete Prenota resta sempre in vista; si attiva quando ci si può prenotare
     $('prenotaBtn').hidden = !gioco || H.S.mode !== 'triplete';
     $('prenotaBtn').disabled = H.S.phase !== 'BUZZ';
-    $('plBtn').hidden = !gioco || H.S.phase === 'BUZZ';
-    if (!gioco) { menu(false); chiudi(); return; }
-    if (H.S.phase === 'BUZZ') menu(false);
-    if (!$('giocatore').hidden) disegnaMenu();
+    // i comandi stanno sempre in vista a destra: il gioco si restringe per fargli posto
+    const cambia = $('giocatore').hidden === gioco;
+    $('giocatore').hidden = !gioco;
+    if (gioco) disegnaMenu();
+    if (cambia) dispatchEvent(new Event('resize'));
+    if (!gioco) { chiudi(); return; }
     disegnaScelta();
   };
 })();
