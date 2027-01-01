@@ -131,7 +131,7 @@ async function saveMatch(id){
         for (const b of add) remap[b.id] = (own.boards.find(o => o.id === b.id) || own.boards.find(o => same(o) === same(b)))?.id || b.id;
         target = {category, boards:combine(own, {boards:add}, 'merge')};
       }
-      await saveCategory(target);
+      await saveCategory(target, new Set(items.map(it => remap[it.id] || it.id)));
     }
     id ||= 'm' + Date.now();
     await db.ref('partite/'+id).set({name, opt:M.opt, items:items.map(it => ({...it, id:remap[it.id] || it.id}))});

@@ -34,6 +34,7 @@ function drawBoards(){
   c.boards.forEach((b,i) => {
     if (b.mode === 'crociata') return; // si gestiscono nella scheda CruciRuota
     const box = el('div',''), preview = el('div',''), note = el('small',''), row = el('div','');
+    box.append(el('b', `Tabellone ${i+1}`));
     box.className = 'box'; row.className = 'row'; preview.className = 'board'; note.className = 'err';
     const show = () => {
       const p = RF.upper(b.phrase), ok = RF.fitsMode(p, b.mode);
@@ -72,11 +73,17 @@ function provaGioco(c, b, mode){
   v.id = 'provaGioco'; gioco.title = 'Prova di gioco'; gioco.allow = 'microphone; fullscreen'; gioco.src = 'index.html?test&p=0&prova';
   v.append(chiudi, gioco); document.body.append(v); document.body.style.overflow = 'hidden';
 }
-async function saveCategory(c){
-  const boards = c.boards.map(b => ({...b, phrase:RF.upper(b.phrase), extraPhrase:RF.upper(b.extraPhrase)}));
-  const bad = boards.findIndex(b => !b.title.trim() || !RF.fitsMode(b.phrase, b.mode, b.schema) || (b.extraPhrase && !RF.layout(b.extraPhrase)));
-  if (bad >= 0) throw Error(`correggi il tabellone ${bad+1}: serve un titolo e una frase adatta.`);
-  if (!c.category.trim() || !boards.length || boards.some(b => !b.title.trim() || !RF.fitsMode(b.phrase, b.mode, b.schema) || (b.extraPhrase && !RF.layout(b.extraPhrase)))) throw Error('servono nome categoria, almeno un tabellone, tutti con titolo e frase adatta.');
+// only: ID da controllare (salvando una partita contano solo i tabelloni scelti); senza, si controllano tutti
+async function saveCategory(c, only){
+  const boards = c.boards.map(b => ({...b, phrase:RF.upper(b.phrase), extraPhrase:RF.upper(b.extraPhrase)}))
+    .filter(b => b.title.trim() || b.phrase || b.extraPhrase); // i tabelloni del tutto vuoti si scartano
+  for (const [i,b] of boards.entries()) {
+    if (only && !only.has(b.id)) continue;
+    const motivo = !b.title.trim() ? 'manca il titolo' : !RF.fitsMode(b.phrase, b.mode, b.schema) ? 'la frase manca o non entra nel tabellone'
+      : b.extraPhrase && !RF.layout(b.extraPhrase) ? 'la frase del raddoppio è troppo lunga' : '';
+    if (motivo) throw Error(`categoria “${c.category}”, tabellone ${i+1}${b.phrase ? ` (“${b.phrase}”)` : ''}: ${motivo}.`);
+  }
+  if (!c.category.trim() || !boards.length) throw Error('servono nome categoria e almeno un tabellone.');
   await db.ref('categories/'+slug(c.category)).set({category:c.category.trim(), boards});
 }
 $('login').onsubmit = e => { e.preventDefault(); auth.signInWithEmailAndPassword('admin@ruota.app', $('pass').value).then(() => say('')).catch(fail); };
