@@ -19,7 +19,8 @@
   const tab = el('button','🔠 CruciRuota'); tab.id = 'tabC'; $('tabM').after(tab);
   let id = null;
   const category = () => cats.find(c => !c.imported && c.category === $('xCat').value.trim());
-  const W = 14, H = 10;
+  const W = 14, H = 4; // come il tabellone TV: 12 + 14 + 14 + 12 caselle
+  const corner = (x,y) => (x === 0 || x === W-1) && (y === 0 || y === H-1);
   let placedWords = [], sel = null, dir = null;   // parole: {w,x,y,d}
   const board = () => ({id:id || newId(), mode:'crociata', title:$('xTitle').value.trim(), hint:$('xHint').value.trim(), phrase:placedWords.map(p => p.w).join(' '), schema:placedWords.map(p => [p.x,p.y,p.d].join()).join(';'), extraTitle:'', extraPhrase:''});
   const cellsOf = p => [...RF.base(p.w)].map((l,k) => ({l, x:p.x+(p.d?0:k), y:p.y+(p.d?k:0)}));
@@ -36,22 +37,14 @@
     const no = (t,x,y) => { err.add(t); bad.add(x+','+y); };
     const dx = p.d?0:1, dy = p.d?1:0, cells = cellsOf(p), n = cells.length;
     if (!/^[A-Z]{2,14}$/.test(RF.base(p.w))) err.add('Scrivi una sola parola, da 2 a 14 lettere.');
-    if (p.x+dx*(n-1) >= W || p.y+dy*(n-1) >= H) err.add('La parola esce dal tabellone.');
+    if (cells.some(c => c.x >= W || c.y >= H || corner(c.x,c.y))) err.add('La parola esce dal tabellone.');
     for (const [x,y] of [[p.x-dx,p.y-dy],[p.x+n*dx,p.y+n*dy]]) if (has(x,y)) no('La parola si attacca a un’altra all’inizio o alla fine.', x, y);
     for (const c of cells) {
       const o = g.get(c.x+','+c.y), dove = `riga ${c.y+1}, colonna ${c.x+1}`;
       if (o && o.d.includes(p.d)) no('Si sovrappone a una parola nello stesso verso.', c.x, c.y);
       else if (o && o.l !== c.l) no(`Incrocio errato in ${dove}: c’è ${o.l}, tu scrivi ${c.l}.`, c.x, c.y);
-      else if (!o && (has(c.x+dy,c.y+dx) || has(c.x-dy,c.y-dx))) no(`In ${dove} la lettera ${c.l} tocca un’altra parola senza incrociarla.`, c.x, c.y);
     }
     return {err:[...err], bad, cells};
-  }
-  // Numero di parole non collegate alla prima
-  function loose(){
-    if (!placedWords.length) return 0;
-    const keys = placedWords.map(p => cellsOf(p).map(c => c.x+','+c.y)), seen = new Set(keys[0]), left = new Set(keys.slice(1));
-    for (let again = true; again;) { again = false; for (const k of left) if (k.some(c => seen.has(c))) { k.forEach(c => seen.add(c)); left.delete(k); again = true; } }
-    return left.size;
   }
   const typed = () => RF.upper($('xWord').value);
   function draw(){
@@ -62,6 +55,7 @@
       const k = x+','+y, b = el('button', ghost.get(k) || g.get(k)?.l || '', () => { sel = {x,y}; dir = null; $('xWord').value = ''; draw(); });
       b.type = 'button'; b.setAttribute('aria-label', `Riga ${y+1}, colonna ${x+1}`);
       b.className = now?.bad.has(k) ? 'no' : ghost.has(k) ? 'new' : sel?.x === x && sel?.y === y ? 'sel' : g.has(k) ? 'on' : '';
+      if (corner(x,y)) { b.style.visibility = 'hidden'; b.disabled = true; }
       $('xGrid').append(b);
     }
     $('xIns').hidden = !sel;
@@ -72,9 +66,10 @@
     $('xAdd').disabled = !now || !!now.err.length;
     $('xList2').innerHTML = '';
     placedWords.forEach((p,i) => $('xList2').append(el('button', `${p.d ? '⬇' : '➡'} ${p.w} ✕`, () => { placedWords.splice(i,1); draw(); })));
-    const n = placedWords.length, fuori = loose(), err = n < 2 ? 'Scrivi almeno 2 parole.' : fuori ? `Parole non collegate allo schema: ${fuori}. Incrociale prima di salvare.` : '';
+    const n = placedWords.length, fuori = placedWords.filter(p => cellsOf(p).some(c => c.x >= W || c.y >= H || corner(c.x,c.y))).map(p => p.w);
+    const err = fuori.length ? `Fuori dal tabellone: ${fuori.join(', ')}. Tocca la parola qui sopra per toglierla e riscrivila.` : n < 2 ? 'Scrivi almeno 2 parole.' : '';
     $('xNote').className = err ? 'err' : '';
-    $('xNote').textContent = err || `Schema pronto: ${n} parole incrociate.`;
+    $('xNote').textContent = err || `Schema pronto: ${n} parole.`;
     $('xProva').disabled = $('xSave').disabled = !!err;
   }
   const pick = d => { dir = d; draw(); $('xWord').focus(); };
@@ -86,7 +81,7 @@
   }
   $('xAdd').onclick = add;
   $('xWord').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); add(); } };
-  const css = el('style', `#xGrid{display:grid;grid-template-columns:repeat(14,1fr);gap:2px;max-width:560px;margin:auto}
+  const css = el('style', `#xGrid{display:grid;grid-template-columns:repeat(14,1fr);gap:2px;max-width:700px;margin:auto}
     #xGrid button{aspect-ratio:3/4;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:2px;background:#123fc0;color:#0b0d14;font:800 clamp(11px,3.6vw,22px)/1 Montserrat,Arial,sans-serif}
     #xGrid button.on{background:#fbfbfd}#xGrid button.sel{background:#ffd23f}#xGrid button.new{background:#9ef0a8}#xGrid button.no{background:#ff6b6b}
     #xH.scelto,#xV.scelto{outline:3px solid #ffd23f}`);

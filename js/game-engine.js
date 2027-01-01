@@ -83,8 +83,12 @@ const RF = (() => {
       at += word.length+1;
     }
     const all = [...grid.values()], mx = Math.min(...all.map(c => c.x)), my = Math.min(...all.map(c => c.y));
+    // schema che sta nel tabellone TV (4 righe, senza i 4 angoli): le parole restano dove sono state scritte
+    if (all.every(c => inBoard(c.x, c.y))) return {w:14, h:4, full:true, cells:all.map(c => [c.x, c.y, c.i])};
     return {w:Math.max(...all.map(c => c.x))-mx+1, h:Math.max(...all.map(c => c.y))-my+1, cells:all.map(c => [c.x-mx, c.y-my, c.i])};
   }
+  const corner = (x,y) => (x === 0 || x === 13) && (y === 0 || y === 3);
+  const inBoard = (x,y) => x >= 0 && x < 14 && y >= 0 && y < 4 && !corner(x,y);
   function cross(phrase, schema){
     const mano = schema && placed(phrase, schema);
     if (mano) return mano;
@@ -118,6 +122,12 @@ const RF = (() => {
     return {w:Math.max(...all.map(c => c.x))-mx+1, h:Math.max(...all.map(c => c.y))-my+1, cells:all.map(c => [c.x-mx, c.y-my, c.i])};
   }
   function drawCross(el, chars, g){
+    if (g.full) {
+      const at = new Map(g.cells.map(([x,y,i]) => [y*14+x, chars[i] === '_' ? '' : chars[i]]));
+      el.classList.remove('cruci');
+      el.innerHTML = Array.from({length:56}, (_,n) => `<div class="cell${at.has(n) ? ' on' : corner(n%14, Math.floor(n/14)) ? ' corner' : ''}"><b>${at.get(n) || ''}</b></div>`).join('');
+      return;
+    }
     el.classList.add('cruci'); el.style.setProperty('--n', Math.max(g.w, 9)); el.style.setProperty('--r', Math.max(...g.cells.map(c => c[1]))+1);
     el.innerHTML = g.cells.map(([x,y,i]) => `<div class="cell on" style="grid-area:${y+1}/${x+1}"><b>${chars[i] === '_' ? '' : chars[i]}</b></div>`).join('');
   }

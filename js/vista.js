@@ -14,7 +14,7 @@
     // nel finale, in pausa e alle buste la TV copre il tabellone: lo copre anche il telefono
     const coperto = /^F_/.test(S.phase) && (S.paused || S.phase === 'F_BREAK' || S.phase === 'F_ENV');
     const el = $('vistaBoard');
-    $('vistaTab').classList.toggle('cruciverba', !!S.cross);
+    $('vistaTab').classList.toggle('cruciverba', !!S.cross && !S.cross.full);
     el.parentElement.style.visibility = coperto ? 'hidden' : '';
     if (S.cross) RF.drawCross(el, S.mask, S.cross);
     else {
