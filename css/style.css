@@ -75,7 +75,6 @@ body.tester{display:flex;flex-direction:column;height:100vh;height:100dvh;min-he
 #navmode{position:fixed;right:10px;bottom:10px;z-index:30;font-size:24px;padding:.3em .55em}
 body.remote :focus{outline:5px solid var(--gold);outline-offset:3px}
 body.remote .editing{outline:5px dashed #35e06a}
-#fullscreen{position:fixed;right:70px;bottom:10px;z-index:30;font-size:24px;padding:.3em .55em}
 /* menu di apertura */
 #home{max-width:1100px;margin:auto;text-align:center}
 .hero{padding:3vh 0}
@@ -285,3 +284,11 @@ body > #wheelview{z-index:35}
 #kbqr h2{margin:0;font-size:min(5vw,7vh)}#kbqr p{margin:0}
 #kbCodice{background:#fff;padding:14px;border-radius:10px}#kbCodice :is(img,canvas){max-width:46vh;height:auto}
 #kbLink{overflow-wrap:anywhere;font-size:.8em}
+
+body.ingame .versione{display:none}
+/* schermi bassi (telefono in orizzontale): i comandi del giocatore stanno tutti senza scorrere */
+@media (max-height:600px){
+  #giocatore{top:34px;bottom:66px;transform:none;max-height:none;gap:3px;padding:5px}
+  #giocatore strong{font-size:min(14px,4vh);line-height:1.2}
+  #giocatore button{flex:1 1 0;min-height:0;padding:0 4px;font-size:min(14px,3.8vh);line-height:1.05}
+}

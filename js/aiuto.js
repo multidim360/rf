@@ -1,7 +1,7 @@
 // Targhetta della modalità e tasto "?" con le regole del round
 (() => {
   const ROUND = {
-    classic:['🎡','Round classico', s => ['Gira la ruota e chiama una consonante: ogni lettera trovata vale i punti dello spicchio.', `Una vocale costa ${s.cost} punti parziali.`, 'Chi risolve porta nel totale bonus e parziale. Gli altri perdono il parziale.', 'PASSA e lettera assente cedono il turno. BANCAROTTA azzera il parziale.']],
+    classic:['🎡','Round classico', s => ['Gira la ruota e chiama una consonante: ogni lettera trovata vale i punti dello spicchio.', `Una vocale costa ${s.cost} punti parziali.`, 'Chi risolve porta nel totale bonus e parziale. Gli altri perdono il parziale.', 'BANCAROTTA azzera parziale e totale.', 'PASSA e lettera assente cedono il turno. BANCAROTTA azzera il parziale.']],
     triplete:['⚡','Triplete', () => ['Senza ruota: le lettere compaiono una alla volta.', 'Chi preme PRENOTA ha 15 secondi per rispondere. Chi sbaglia è escluso dal tabellone.', 'Ogni tabellone vale 1000. Chi li vince tutti e tre arriva a 5000.', 'Nel terzo (Superfast) per 30 secondi le lettere lampeggiano e spariscono.']],
     rapido:['🚄','Express', () => ['Sullo spicchio EXPRESS chiama una consonante da 500 a lettera.', 'Se c’è, puoi continuare normalmente o attivare l’Express.', 'In Express non giri più: consonanti, vocali e soluzione.', 'Una lettera assente o una soluzione errata è BANCAROTTA.']],
     mistero:['❓','Mistero', () => ['Due spicchi Mistero: chiama una consonante.', 'Poi tieni 1000 a lettera oppure giri lo spicchio.', 'Sotto uno ci sono 10000 punti, sotto l’altro la Bancarotta.']],

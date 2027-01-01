@@ -17,7 +17,7 @@
   }
   // Express: in gioco senza ruota; il primo errore è bancarotta
   function crash(why){
-    H.S.round['p'+H.S.turn] = 0; H.S.express = 0; next('BANCAROTTA Express: '+why);
+    H.S.round['p'+H.S.turn] = H.S.score['p'+H.S.turn] = 0; H.S.express = 0; next('BANCAROTTA Express: '+why);
   }
   const ask = msg => { phase('PICK_CONSONANT', msg); H.S.turnEnd = 0; };
   function expressAct(a){
@@ -29,7 +29,7 @@
       if (typeof l !== 'string' || l.length !== 1 || !(vowel ? RF.VOWELS : RF.CONS).includes(l) || S.used.includes(l)) return;
       const hidden = S.mask.split('_').length;
       S.used += l; S.mask = RF.mask(p, S.used, S.initials);
-      const n = hidden - S.mask.split('_').length;
+      const n = hidden - S.mask.split('_').length; conta('l', n);
       if (!RF.count(p,l)) { S.wrong += l; crash(`${l} non c’è.`); }
       else {
         if (vowel) S.round[k] -= S.cost; else S.round[k] += 500*n;
@@ -80,7 +80,7 @@
         const hidden = H.mystery[MYSTERY.indexOf(S.wedge)];
         S.flipped = [...(S.flipped || []), S.wedge];
         if (hidden === 'bonus') { S.round[k] += 10000; done('SUPER BONUS: 10000 punti!'); }
-        else { if (!S.jolly[k]) S.round[k] = 0; miss('BANCAROTTA sotto il Mistero.'); }
+        else { if (!S.jolly[k]) S.round[k] = S.score[k] = 0; miss('BANCAROTTA sotto il Mistero.'); }
       }
       return publish();
     }
@@ -91,7 +91,7 @@
       if (!RF.count(p,l)) return base_.act(a);
       const hidden = S.mask.split('_').length;
       S.used += l; S.mask = RF.mask(p, S.used, S.initials);
-      const n = hidden - S.mask.split('_').length;
+      const n = hidden - S.mask.split('_').length; conta('l', n);
       if (S.special === 'MISTERO') { S.pending = n; phase('MYSTERY', `${n} ${l}. Premio fisso o giri lo spicchio?`); S.turnEnd = Date.now()+20000; }
       else {
         let loot = 0;

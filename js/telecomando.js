@@ -51,23 +51,11 @@
   if (!document.fullscreenEnabled) return;
   const full = document.createElement('button'); full.id = 'fullmode'; document.body.append(full);
   const label = () => {
-    full.textContent = document.fullscreenElement ? '🗗' : '⛶';
+    const d = document.fullscreenElement ? 'M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6' : 'M3 9V3h6M15 3h6v6M3 15v6h6M21 15v6h-6';
+    full.innerHTML = `<svg class="icona" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
     full.title = full.ariaLabel = document.fullscreenElement ? 'Esci da schermo intero' : 'Schermo intero';
   };
   full.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
   addEventListener('fullscreenchange', label);
   label();
-})();
-
-// Tasto schermo intero
-(() => {
-  const root = document.documentElement;
-  if (!root.requestFullscreen) return;
-  const btn = document.createElement('button'); btn.id = 'fullscreen'; document.body.append(btn);
-  const paint = () => {
-    btn.textContent = document.fullscreenElement ? '🗗' : '⛶';
-    btn.title = btn.ariaLabel = document.fullscreenElement ? 'Esci da schermo intero' : 'Schermo intero';
-  };
-  btn.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()).catch(() => {});
-  document.addEventListener('fullscreenchange', paint); paint();
 })();

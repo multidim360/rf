@@ -26,12 +26,12 @@
     const pass = document.querySelector('[data-a=pass]');
     pass.hidden = !['ULT_SOLVE','ULT_LETTER','F_PLAY'].includes(p); pass.disabled = busy;
     const btn = (t,label,v='') => `<button data-t="${t}" data-v="${v}" ${busy ? 'disabled' : ''}>${label}</button>`;
-    if (p === 'F_BREAK') $('fin').innerHTML = btn('go', 'Prossimo tabellone ▶');
+    if (p === 'F_BREAK') $('fin').innerHTML = btn('go', '▶ Prossimo tabellone');
     if (p === 'F_ENV') {
       const free = [0,1,2].filter(i => S.results[i] === 'v' && !(S.gone || []).includes(i));
       $('fin').innerHTML = S.open >= 0
-        ? btn('keep', `Tengo ${S.shown[S.open]} punti`) + (free.length > 1 ? btn('other', 'Apro un’altra') : '')
-        : free.map(i => btn('open', `Apri busta ${i+1}`, i)).join('');
+        ? btn('keep', `✉️ Tengo ${S.shown[S.open]} punti`) + (free.length > 1 ? btn('other', '🔁 Apro un’altra') : '')
+        : free.map(i => btn('open', `✉️ Apri busta ${i+1}`, i)).join('');
     }
   };
 })();

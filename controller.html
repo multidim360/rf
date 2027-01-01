@@ -10,15 +10,15 @@
   <div id="waiting" class="box" hidden><h2>✅ Sei dentro!</h2><p>Attendi che il conduttore avvii la partita<span class="dots">...</span></p><p id="who"></p></div>
   <p id="status" class="big" aria-live="polite"></p><p id="feedback"></p>
   <button data-a="buzz" id="buzz" hidden style="width:100%;min-height:120px;font-size:2em">PRENOTA</button>
-  <div id="turn">
-    <div id="main" class="row"><button data-a="spin">Gira la ruota</button><button data-a="vowel">Compra vocale</button><button data-a="start">Chiedi l'inizio (500)</button><button data-a="clue">Compra indizio</button><button data-a="guess">Dai la soluzione</button></div>
+  <div id="turn" hidden>
+    <div id="main" class="row"><button data-a="spin">🎡 Gira la ruota</button><button data-a="vowel">🅰️ Compra vocale</button><button data-a="start">🔡 Chiedi l'inizio (500)</button><button data-a="clue">💡 Compra indizio</button><button data-a="guess">✅ Dai la soluzione</button></div>
     <div id="keys" class="keys"></div>
     <form id="solve"><input id="answer" placeholder="La tua soluzione" autocapitalize="characters" autocomplete="off"> <button>Invia</button></form>
-    <p><button data-a="pass">Passo</button></p>
+    <p><button data-a="pass">⏭️ Passo</button></p>
   </div>
 </section>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="js/firebase-config.js"></script>
 <script src="js/board.js"></script><script src="js/game-engine.js"></script>
-<script src="js/controller.js"></script><script src="js/finale-ctl.js"></script><script src="js/voce.js"></script><script src="js/modi-ctl.js"></script><script src="js/vista.js"></script></body></html>
+<script src="js/controller.js"></script><script src="js/finale-ctl.js"></script><script src="js/voce.js"></script><script src="js/modi-ctl.js"></script><script src="js/vista.js"></script><script src="js/vittoria.js"></script></body></html>

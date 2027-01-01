@@ -190,7 +190,13 @@ function loadBoard(){
   }
   else phase('IDLE', `Nuovo tabellone. Inizia ${nameOf(S.turn)}.`);
 }
+// statistiche di chi è di turno: t = tabelloni risolti, l = lettere indovinate
+function conta(campo, n = 1){
+  const S = H.S, s = ((S.stat ||= {})['p'+S.turn] ||= {t:0, l:0});
+  s[campo] += n;
+}
 function solved(){
+  conta('t');
   const S = H.S, k = 'p'+S.turn, b = H.boards[S.idx];
   if (S.mode === 'finale') {
     S.buste++; S.mask = b.phrase; phase('BOARD_SOLVED', 'Esatto! Busta sbloccata.'); S.nextAt = Date.now()+5000; return;
@@ -221,6 +227,7 @@ function advance(){
 }
 function finish(){
   const best = Math.max(...Object.keys(players).map(k => H.S.score[k]));
+  H.S.winners = Object.keys(players).filter(k => H.S.score[k] === best).map(k => +k.slice(1));
   H.S.paused = false;
   phase('FINISHED', 'Partita finita. Vince ' + Object.keys(players).filter(k => H.S.score[k] === best).map(k => players[k].name).join(' e ') + '!');
 }
@@ -257,7 +264,7 @@ function act(a){
     if (typeof l !== 'string' || l.length !== 1 || !(vowel ? RF.VOWELS : RF.CONS).includes(l) || S.used.includes(l)) return;
     const found = RF.count(phrase, l), hidden = S.mask.split('_').length;
     S.used += l; S.mask = RF.mask(phrase, S.used, S.initials);
-    const n = hidden - S.mask.split('_').length;
+    const n = hidden - S.mask.split('_').length; conta('l', n);
     if (vowel) S.round[k] -= S.cost; else S.round[k] += S.value*n;
     if (!found) { S.wrong += l; miss(`${l}: lettera assente.`); }
     else if (!S.mask.includes('_')) solved();
@@ -281,7 +288,7 @@ function spinResult(){
   v = v[S.slot] ?? v[0];
   if (v === 'JOLLY' && S.jollyTaken) v = 100;
   if (v === 'PASSA') miss('PASSA.');
-  else if (v === 'BANCAROTTA') { if (!S.jolly[k]) S.round[k] = 0; miss('BANCAROTTA.'); }
+  else if (v === 'BANCAROTTA') { if (!S.jolly[k]) S.round[k] = S.score[k] = 0; miss('BANCAROTTA.'); }
   else if (v === 'JOLLY') { S.jolly[k]++; S.jollyTaken = true; phase('IDLE', 'JOLLY conquistato! Gioca ancora.'); }
   else if (v === 'x2') { S.round[k] *= 2; phase('IDLE', 'Punti del tabellone raddoppiati!'); }
   else { S.value = v; phase('PICK_CONSONANT', `${v} punti a lettera: scegli una consonante.`); }

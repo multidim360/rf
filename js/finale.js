@@ -44,7 +44,7 @@
     phase('F_ENV', 'Scegli una busta verde.');
   }
   function champion(prize){
-    const S = H.S, k = 'p'+S.turn; S.score[k] += prize; S.paused = false; S.shown = [...H.prizes];
+    const S = H.S, k = 'p'+S.turn; S.score[k] += prize; S.winners = [S.turn]; S.paused = false; S.shown = [...H.prizes];
     phase('FINISHED', `${players[k].name} è il campione con ${S.score[k]} punti!` + (prize ? ` Busta da ${prize}.` : ''));
     const rec = {name:players[k].name, date:new Date().toISOString().slice(0,10), score:S.score[k], seconds:Math.floor(S.bank/1000), note:H.note || '', boards:H.boards.map(b => b.id || RF.boardId(b.category, b.phrase))};
     RF.net.set('classifica/'+Date.now(), rec).then(showRanking).catch(() => { S.msg += ' (classifica non salvata: controlla le regole Firebase)'; publish(); });
@@ -110,14 +110,14 @@
     if (S.phase === 'ULT_LETTER' && a.type === 'letter' && letter) {
       const hidden = S.mask.split('_').length;
       S.used += l; S.mask = RF.mask(p, S.used);
-      const n = hidden - S.mask.split('_').length; S.round[k] += n*S.value;
+      const n = hidden - S.mask.split('_').length; S.round[k] += n*S.value; conta('l', n);
       if (!RF.count(p,l)) S.wrong += l;
       phase('ULT_SOLVE', `${l}: ${n || 'nessuna'}. Hai 10 secondi per la soluzione.`); S.turnEnd = Date.now()+10000;
     }
     else if (S.phase === 'ULT_SOLVE' && a.type === 'solve') {
       if (!right()) ultNext('Soluzione errata.');
       else {
-        S.score[k] += S.round[k]; S.mask = p;
+        S.score[k] += S.round[k]; S.mask = p; conta('t');
         phase('BOARD_SOLVED', `${nameOf(S.turn)} risolve e incassa ${S.round[k]} punti!`); S.nextAt = Date.now()+6000;
       }
     }
@@ -127,15 +127,15 @@
       if (vowel ? v >= 1 : S.picks.length-v >= 3) return;
       S.picks += l;
       if (S.picks.length < 4) S.turnId++;
-      else { S.used += S.picks; S.mask = RF.mask(p, S.used); run('120 secondi: risolvi o passa.'); }
+      else { const prima = S.mask.split('_').length; S.used += S.picks; S.mask = RF.mask(p, S.used); conta('l', prima - S.mask.split('_').length); run('120 secondi: risolvi o passa.'); }
       S.msg = `Lettere scelte: ${[...S.picks].join(' ')}` + (S.picks.length === 4 ? '. Via al tempo!' : '');
     }
     else if (S.phase === 'F_PLAY' && a.type === 'solve') {
-      if (right()) { S.mask = p; endBoard(true); } else endBoard(false, 'Soluzione errata: busta persa.');
+      if (right()) { S.mask = p; conta('t'); endBoard(true); } else endBoard(false, 'Soluzione errata: busta persa.');
     }
     else if (S.phase === 'F_PLAY' && a.type === 'pass') endBoard(false);
     else if (S.phase === 'F_PLAY' && a.type === 'letter' && letter && fIndex() === 2) {
-      S.used += l; S.mask = RF.mask(p, S.used); S.turnId++;
+      const prima = S.mask.split('_').length; S.used += l; S.mask = RF.mask(p, S.used); S.turnId++; conta('l', prima - S.mask.split('_').length);
       if (RF.count(p,l)) S.msg = `${l}: c’è!`;
       else { S.wrong += l; S.bank -= 5000; S.msg = `${l}: assente, meno 5 secondi.`; }
     }

@@ -61,7 +61,7 @@
       if (prev && prev.turnId !== S.turnId) {
         const k = 'p'+prev.turn;
         if (/^BANCAROTTA/.test(S.msg)) {
-          const lost = prev.round[k] - S.round[k];
+          const lost = prev.round[k] - S.round[k] + prev.score[k] - S.score[k];
           effetto('crollo', /jolly/.test(S.msg) ? 'IL JOLLY TI SALVA' : 'BANCAROTTA', Math.max(0, lost));
         } else if (/^PASSA/.test(S.msg)) effetto('passa', /jolly/.test(S.msg) ? 'IL JOLLY TI SALVA' : 'PASSA');
         const win = Object.keys(S.score).find(p => S.score[p] > prev.score[p]);
