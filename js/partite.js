@@ -109,6 +109,7 @@ function drawMatch(){
   if (others.length) actions.append(sel([['','Sovrascrivi un’altra partita…'], ...others.map(([id,m]) => [id,m.name])], '', id => {
     if (id && confirm(`Sovrascrivere “${matches[id].name}”?`)) saveMatch(id); else drawMatch();
   }));
+  actions.append(el('button','⬇ Esporta JSON', () => exportMatch({name:M.name.trim(), opt:M.opt, items:itemsOf()})));
   actions.append(el('button','Chiudi', () => { if (confirm('Chiudere senza salvare?')) { M = null; extra = []; drawMatch(); } }));
   root.append(actions);
 }
@@ -135,7 +136,7 @@ async function saveMatch(id){
     }
     id ||= 'm' + Date.now();
     await db.ref('partite/'+id).set({name, opt:M.opt, items:items.map(it => ({...it, id:remap[it.id] || it.id}))});
-    extra = []; M = null; await load(); say(`Partita “${name}” salvata.`);
+    extra = []; M = null; await load(); $('saved').value = id; say(`Partita “${name}” salvata.`);
   } catch(e) { fail(e); }
 }
 const chosen = () => matches[$('saved').value] || say('Scegli prima una partita dal menù.');
@@ -145,14 +146,15 @@ $('mDel').onclick = () => {
   const m = chosen(), id = $('saved').value;
   if (m && confirm(`Eliminare “${m.name}”?`)) db.ref('partite/'+id).remove().then(() => { if (M?.id === id) M = null; return load(); }).catch(fail);
 };
-$('mExport').onclick = () => {
-  const m = chosen(); if (!m) return;
-  extra = []; const used = m.items.map(it => find(it.id));
-  if (used.some(x => !x)) return say('La partita usa tabelloni eliminati: correggila prima di esportarla.');
-  const categories = [...new Set(used.map(x => x.category))].map(category => ({category, boards:used.filter(x => x.category === category).map(x => x.b)}));
+// Scarica una partita {name, opt, items} con i tabelloni che usa
+function exportMatch(m){
+  const used = m.items.map(it => find(it.id));
+  if (used.some(x => !x)) return say('Mancano dei tabelloni: sceglili tutti prima di esportare.');
+  const categories = [...new Set(used.map(x => x.category))].map(category => ({category, boards:[...new Map(used.filter(x => x.category === category).map(x => [x.b.id, x.b])).values()]}));
   const a = el('a',''); a.href = URL.createObjectURL(new Blob([JSON.stringify({name:m.name, opt:m.opt, items:m.items, categories}, null, 2)], {type:'application/json'}));
-  a.download = 'partita-'+slug(m.name)+'.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
+  a.download = 'partita-'+slug(m.name || 'senza-nome')+'.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$('mExport').onclick = () => { const m = chosen(); if (m) { extra = []; exportMatch(m); } };
 $('mImport').onchange = async e => {
   try {
     const j = JSON.parse(await e.target.files[0].text());
