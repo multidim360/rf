@@ -1,11 +1,11 @@
 // Versione del gioco: aumentare a ogni aggiornamento
-document.body.insertAdjacentHTML('beforeend', '<div class="versione">v.3.14</div>');
+document.body.insertAdjacentHTML('beforeend', '<div class="versione">v.4.1</div>');
 // Regole condivise e accesso ai dati (Firebase oppure mock locale)
 const RF = (() => {
   const VOWELS = 'AEIOU', CONS = 'BCDFGHJKLMNPQRSTVWXYZ', COLS = 14, ROWS = 4;
   // 24 spicchi in senso orario, ciascuno di 3 spazi; lo "specchio" ha valori diversi nei 3 spazi
   const SEGMENTS = ['BANCAROTTA',1000,200,700,'JOLLY',900,'PASSA',800,400,100,500,300,['BANCAROTTA','x2','BANCAROTTA'],800,200,900,300,500,'PASSA',400,200,700,100,500];
-  const upper = s => String(s||'').toLocaleUpperCase('it').replace(/[’‘`´]/g,"'").replace(/_/g,' ').replace(/\s+/g,' ').trim();
+  const upper = s => String(s||'').normalize('NFC').toLocaleUpperCase('it').replace(/[’‘`´]/g,"'").replace(/_/g,' ').replace(/\s+/g,' ').trim();
   const base = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const key = s => base(upper(s)).replace(/[^A-Z0-9]/g,'');
   // casella della soluzione: maiuscolo e senza punteggiatura (il trattino diventa spazio)
@@ -20,33 +20,11 @@ const RF = (() => {
   const mask = (p, used, initials) => [...p].map((c,i,all) => /[A-Z]/.test(base(c)) && !used.includes(base(c)) && !(initials && (!i || /[\s'-]/.test(all[i-1]))) ? '_' : c).join('');
   const count = (p, l) => [...base(p)].filter(c => c === l).length;
   const left = (p, set) => [...set].some(l => count(p,l));
-  // Restituisce le righe del tabellone, o null se la frase non ci sta
-  function layout(text){
-    const lines = [''];
-    for (const w of text.split(' ')) {
-      if (w.length > COLS) return null;
-      const i = lines.length-1, t = lines[i] ? lines[i]+' '+w : w;
-      if (t.length <= COLS) lines[i] = t; else lines.push(w);
-    }
-    return lines.length <= ROWS ? lines : null;
-  }
-  // Disegna la griglia; anima solo le celle appena scoperte
-  function drawBoard(el, masked){
-    const lines = layout(masked) || [];
-    while (lines.length < ROWS) lines.length % 2 ? lines.push('') : lines.unshift('');
-    const pad = ' '.repeat(Math.floor((COLS - Math.max(...lines.map(l => l.length)))/2));
-    const chars = lines.flatMap(l => (l ? pad+l : '').padEnd(COLS).split(''));
-    if (el.children.length !== chars.length) el.innerHTML = '<div class="cell"><b></b></div>'.repeat(chars.length);
-    chars.forEach((c,i) => {
-      const cell = el.children[i];
-      if (cell.dataset.c === c) return;
-      const reveal = cell.dataset.c === '_' && c !== '_';
-      cell.dataset.c = c;
-      const corner = c === ' ' && [0, COLS-1, COLS*(ROWS-1), COLS*ROWS-1].includes(i);
-      cell.className = 'cell' + (c !== ' ' ? ' on' : '') + (reveal ? ' flip' : '') + (corner ? ' corner' : '');
-      cell.firstChild.textContent = c === '_' ? '' : c;
-    });
-  }
+  // Righe, a capo e disegno stanno in board.js
+  const layout = text => Board.tokenizeBoard(text).valid || null;
+  // Una maschera senza '_' è la frase risolta: va mostrata tutta
+  const drawBoard = (el, masked) => Board.render(el, Board.tokenizeBoard(masked, {reveal:true}),
+    (cell, ch) => el.dispatchEvent(new CustomEvent('lettera-rivelata', {bubbles:true, detail:{cell, ch}})));
   const cfg = window.FIREBASE_CONFIG;
   const q = new URLSearchParams(location.search), test = q.has('test'), player = +q.get('p') || 0;
   const mock = test || !cfg || cfg.apiKey.startsWith('INSERISCI');

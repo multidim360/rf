@@ -225,3 +225,15 @@ body.ingame #game #campo#campo{grid-template-columns:1fr;grid-template-areas:"ta
 #griglia.giocatori button{height:24vh;font-size:min(3.5vw,6vh);background:var(--c);border:4px solid #fff;overflow-wrap:anywhere}
 #toolbar #prenotaBtn{background:#c4122f;border-color:#fff;font-size:clamp(18px,1.8vw,32px);padding:.4em 1.4em}
 #targa.targa-spareggio{background:#c4122f}
+
+/* apostrofi e punteggiatura: agganciati al bordo della casella, non occupano colonne */
+.cell b{position:relative}
+.cell b::before,.cell b::after{position:absolute;top:2%;font-size:.75em;line-height:1;color:#0b0d14}
+.cell b::before{content:attr(data-pre);left:4%}
+.cell b::after{content:attr(data-post);right:4%;top:auto;bottom:6%}
+.cell b[data-post^="'"]::after{top:2%;bottom:auto}
+
+/* admin: prova di gioco a tutto schermo */
+#provaGioco{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--bg)}
+#provaGioco button{align-self:flex-start;margin:6px}
+#provaGioco iframe{flex:1;width:100%;border:0}

@@ -47,8 +47,28 @@ function drawBoards(){
     row.append(modeSelect(b.mode, v => { b.mode = v; show(); }),
       el('button','Duplica', () => { c.boards.splice(i+1, 0, {...b, id:newId()}); drawBoards(); }),
       el('button','Elimina', () => { if (confirm('Eliminare il tabellone?')) { c.boards.splice(i,1); drawBoards(); } }));
-    box.append(row, note, preview); $('list').append(box); show();
+    // prova di gioco: la modalità scelta qui non cambia quella salvata nel tabellone
+    let prova = b.mode;
+    const riga = el('div',''), scelta = modeSelect(prova, v => prova = v, RF.MATCH_MODES);
+    riga.className = 'row';
+    scelta.setAttribute('aria-label', 'Modalità della prova');
+    // se si cambia la modalità del tabellone, la prova la segue
+    row.firstChild.addEventListener('change', () => scelta.value = prova = b.mode);
+    riga.append(el('span','Prova di gioco:'), scelta, el('button','▶ Prova', () => provaGioco(c, b, prova)));
+    box.append(row, note, preview, riga); $('list').append(box); show();
   });
+}
+// Apre il gioco sopra l'editor, così le modifiche non salvate restano dove sono
+function provaGioco(c, b, mode){
+  const phrase = RF.upper(b.phrase), extraPhrase = RF.upper(b.extraPhrase);
+  if (!phrase || !RF.fitsMode(phrase, mode)) return alert(mode === 'crociata' ? 'Per il CruciRuota servono almeno 2 parole che si possano incrociare.' : 'Scrivi una frase che entri nel tabellone.');
+  if (mode === 'raddoppio' && (!extraPhrase || !RF.layout(extraPhrase))) return alert('Per “Se la sai, raddoppi” scrivi anche la frase del raddoppio.');
+  const category = c.category.trim() || 'Prova';
+  localStorage.removeItem('rftest'); localStorage.removeItem('rfhost_test');
+  localStorage.setItem('rfprova', JSON.stringify({id:b.id, mode, phrase, extraPhrase, extraTitle:b.extraTitle || '', category, title:b.title.trim() || category, hint:b.hint || '', bonus:1000, stage:''}));
+  const v = el('div',''), gioco = el('iframe',''), chiudi = el('button','✕ Chiudi la prova', () => { v.remove(); document.body.style.overflow = ''; });
+  v.id = 'provaGioco'; gioco.title = 'Prova di gioco'; gioco.allow = 'microphone; fullscreen'; gioco.src = 'index.html?test&p=0&prova';
+  v.append(chiudi, gioco); document.body.append(v); document.body.style.overflow = 'hidden';
 }
 function drawMatch(){
   const all = new Map(cats.filter(c => !c.imported).flatMap(c => c.boards.map(b => [b.id, {...b, category:c.category}])));

@@ -77,7 +77,7 @@
   function spareggio(b){
     const S = H.S, ids = Object.keys(players), best = Math.max(...ids.map(k => S.score[k]));
     const pari = ids.filter(k => S.score[k] === best).map(k => +k.slice(1)).sort();
-    if (pari.length < 2) return false;
+    if (pari.length < 2 || H.prova) return false;
     const usate = new Set(H.boards.map(x => RF.key(x.phrase)));
     const libere = Object.values(cats).flatMap(c => c.boards).filter(x => !usate.has(RF.key(x.phrase)) && RF.layout(x.phrase));
     const stessa = libere.filter(x => RF.key(x.category) === RF.key(b.category));

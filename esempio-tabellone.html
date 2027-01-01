@@ -1,0 +1,13 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Esempio tabellone</title><link rel="stylesheet" href="css/style.css"></head><body>
+<div class="stage"><div id="b" class="board"></div></div>
+<p><select id="f"><option>L'ISOLA CHE NON C'È.</option><option>PERCHÉ NO?</option><option>TIC-TAC, VIA!</option></select></p>
+<div id="k" class="row"></div><p id="esito" aria-live="polite"></p>
+<script src="js/board.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let s;
+const nuovo = () => { s = Board.tokenizeBoard($('f').value); $('b').innerHTML = ''; Board.render($('b'), s); $('k').querySelectorAll('button').forEach(b => b.disabled = false); $('esito').textContent = ''; };
+$('k').innerHTML = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l => `<button>${l}</button>`).join('');
+$('k').onclick = e => { if (e.target.tagName !== 'BUTTON') return; const r = Board.revealLetter(s, e.target.textContent); s = r.state; e.target.disabled = true; Board.render($('b'), s); $('esito').textContent = r.status === 'solved' ? 'Risolto!' : `Trovate: ${r.found}`; };
+$('f').onchange = nuovo; nuovo();
+</script></body></html>
