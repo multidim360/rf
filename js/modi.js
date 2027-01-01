@@ -101,7 +101,7 @@
       return publish();
     }
     if (mine && S.mode === 'crociata' && a.type === 'solve') {
-      const words = t => RF.base(RF.upper(t)).split(' ').sort().join(' '), p = H.boards[S.idx].phrase;
+      const words = t => RF.upper(t).split(' ').map(RF.key).sort().join(' '), p = H.boards[S.idx].phrase;
       if (words(a.value) === words(p)) a = {...a, value:p};
     }
     if (!mine) return base_.act(a);

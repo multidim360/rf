@@ -53,6 +53,11 @@
   loadBoard = function(){
     base_.loadBoard();
     const S = H.S, b = H.boards[S.idx], p = b.phrase;
+    if (b.spareggio) {
+      // chi non è a pari merito resta escluso
+      S.out = [1,2,3].filter(n => !b.pari.includes(n)).join('');
+      S.msg = `SPAREGGIO tra ${b.pari.map(nameOf).join(' e ')}: prenotati e risolvi!`;
+    }
     if (S.mode === 'ultimo') { S.gameEnd = 0; spin(); }
     if (S.mode !== 'finale') return;
     const f = fIndex(); S.gameEnd = 0; S.turnEnd = 0; S.fname = NAMES[f] || NAMES[2]; S.stage = 'Finale: ' + S.fname;
@@ -65,6 +70,34 @@
       S.mask = all.map((c,i) => /[A-Z]/.test(RF.base(c)) && !edge(all[i-1]) && !edge(all[i+1]) ? '_' : c).join('');
       run('Testa Coda: risolvi o passa.');
     } else run('Ruba secondi: ogni lettera sbagliata costa 5 secondi.');
+  };
+
+  // ---- Spareggio: sempre, quando c'è parità in testa prima della finale o a fine partita ----
+  // Inserisce il tabellone di spareggio dopo quello attuale; false se non serve o non ce ne sono più
+  function spareggio(b){
+    const S = H.S, ids = Object.keys(players), best = Math.max(...ids.map(k => S.score[k]));
+    const pari = ids.filter(k => S.score[k] === best).map(k => +k.slice(1)).sort();
+    if (pari.length < 2) return false;
+    const usate = new Set(H.boards.map(x => RF.key(x.phrase)));
+    const libere = Object.values(cats).flatMap(c => c.boards).filter(x => !usate.has(RF.key(x.phrase)) && RF.layout(x.phrase));
+    const stessa = libere.filter(x => RF.key(x.category) === RF.key(b.category));
+    const pool = stessa.length ? stessa : libere;
+    if (!pool.length) return false;
+    H.boards.splice(S.idx+1, 0, {...pool[Math.random()*pool.length|0], mode:'triplete', spareggio:true, pari, stage:'Spareggio', bonus:1000});
+    S.total = H.boards.length;
+    return true;
+  }
+  const baseAdvance = advance, baseFinish = finish;
+  advance = function(){
+    const b = H.boards[H.S.idx], next = H.boards[H.S.idx+1];
+    if (b && b.mode !== 'finale' && (b.mode === 'ultimo' || b.spareggio || !next || next.mode === 'finale')) spareggio(b);
+    baseAdvance();
+  };
+  // anche con "Termina partita" o a tempo scaduto; un secondo "Termina" durante lo spareggio chiude comunque
+  finish = function(){
+    const S = H.S, b = H.boards[S.idx];
+    if (b && b.mode !== 'finale' && !b.spareggio && spareggio(b)) { S.idx++; S.gameEnd = 0; S.paused = false; return loadBoard(); }
+    baseFinish();
   };
 
   act = function(a){

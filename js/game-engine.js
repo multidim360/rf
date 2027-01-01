@@ -1,5 +1,5 @@
 // Versione del gioco: aumentare a ogni aggiornamento
-document.body.insertAdjacentHTML('beforeend', '<div class="versione">v.3.10</div>');
+document.body.insertAdjacentHTML('beforeend', '<div class="versione">v.3.14</div>');
 // Regole condivise e accesso ai dati (Firebase oppure mock locale)
 const RF = (() => {
   const VOWELS = 'AEIOU', CONS = 'BCDFGHJKLMNPQRSTVWXYZ', COLS = 14, ROWS = 4;
@@ -8,6 +8,14 @@ const RF = (() => {
   const upper = s => String(s||'').toLocaleUpperCase('it').replace(/[’‘`´]/g,"'").replace(/_/g,' ').replace(/\s+/g,' ').trim();
   const base = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const key = s => base(upper(s)).replace(/[^A-Z0-9]/g,'');
+  // casella della soluzione: maiuscolo e senza punteggiatura (il trattino diventa spazio)
+  const pulisci = s => s.toLocaleUpperCase('it').replace(/[-–—]/g,' ').replace(/[^\p{L}\p{M}\p{N}\s]/gu,'').replace(/\s{2,}/g,' ');
+  addEventListener('input', e => {
+    const el = e.target;
+    if (!['answer','tvAnswer'].includes(el.id)) return;
+    const v = pulisci(el.value), fine = pulisci(el.value.slice(0, el.selectionStart)).length;
+    if (v !== el.value) { el.value = v; el.setSelectionRange(fine, fine); }
+  });
   // initials: scopre anche la prima lettera di ogni parola (pure dopo l'apostrofo)
   const mask = (p, used, initials) => [...p].map((c,i,all) => /[A-Z]/.test(base(c)) && !used.includes(base(c)) && !(initials && (!i || /[\s'-]/.test(all[i-1]))) ? '_' : c).join('');
   const count = (p, l) => [...base(p)].filter(c => c === l).length;
@@ -112,5 +120,5 @@ const RF = (() => {
     el.innerHTML = g.cells.map(([x,y,i]) => `<div class="cell on" style="grid-area:${y+1}/${x+1}"><b>${chars[i] === '_' ? '' : chars[i]}</b></div>`).join('');
   }
   const fitsMode = (p, mode) => mode === 'crociata' ? !!cross(p) : !!layout(p);
-  return {MODES,MATCH_MODES,boardId,cross,drawCross,fitsMode,VOWELS,CONS,SEGMENTS,upper,base,key,mask,count,left,layout,drawBoard,net,mock,test,player};
+  return {pulisci,MODES,MATCH_MODES,boardId,cross,drawCross,fitsMode,VOWELS,CONS,SEGMENTS,upper,base,key,mask,count,left,layout,drawBoard,net,mock,test,player};
 })();

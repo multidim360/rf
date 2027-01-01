@@ -173,7 +173,8 @@ function loadBoard(){
     phase('BUZZ', msg); S.revealAt = Date.now()+2000;
   }
   else if (S.mode === 'finale') {
-    H.finalist ||= +Object.keys(players).sort((x,y) => S.score[y]-S.score[x])[0].slice(1);
+    // all'inizio della finale passa chi ha il totale più alto in quel momento
+    if (H.boards[S.idx-1]?.mode !== 'finale') H.finalist = +Object.keys(players).sort((x,y) => S.score[y]-S.score[x])[0].slice(1);
     S.turn = H.finalist; phase('FINAL', `Finale: ${nameOf(S.turn)} ha 45 secondi.`);
     S.turnEnd = Date.now()+45000; S.revealAt = Date.now()+3000;
   }

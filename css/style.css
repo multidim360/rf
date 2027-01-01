@@ -223,3 +223,5 @@ body.ingame #game #campo#campo{grid-template-columns:1fr;grid-template-areas:"ta
 .sigla{display:inline-block;font-size:.7em;font-weight:800;letter-spacing:.04em;border:2px solid currentColor;border-radius:5px;padding:0 4px;vertical-align:middle}
 #griglia.giocatori{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));width:min(90vw,1300px)}
 #griglia.giocatori button{height:24vh;font-size:min(3.5vw,6vh);background:var(--c);border:4px solid #fff;overflow-wrap:anywhere}
+#toolbar #prenotaBtn{background:#c4122f;border-color:#fff;font-size:clamp(18px,1.8vw,32px);padding:.4em 1.4em}
+#targa.targa-spareggio{background:#c4122f}

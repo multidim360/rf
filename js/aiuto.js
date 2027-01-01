@@ -9,10 +9,11 @@
     crociata:['🔠','CruciRuota', () => ['Le parole sono incrociate come in un cruciverba.', 'Le lettere chiamate si scoprono in tutto lo schema.', 'Per risolvere scrivi tutte le parole, separate da uno spazio.']],
     raddoppio:['✖2','Se la sai, raddoppi', () => ['Risolvi il tabellone principale, poi hai 10 secondi per accettare il raddoppio.', 'Scegli 4 consonanti e 1 vocale.', 'Hai 20 secondi e una sola risposta: se è esatta il parziale raddoppia.']],
     ultimo:['🔥','Ultimo Round', () => ['Un solo giro di ruota: ogni lettera vale quel punteggio più 1000.', 'A turno si chiama una lettera e si hanno 10 secondi per risolvere.', 'Chi risolve aggiunge il parziale al totale.']],
+    spareggio:['⚖️','Spareggio', () => ['Giocano solo i concorrenti in testa a pari merito.', 'Senza ruota: le lettere si accendono una alla volta.', 'Chi si prenota per primo ha 15 secondi per rispondere.', 'Chi dà la soluzione esatta vince 1000 punti.']],
     finale:['🏆','Ruota dei Campioni', () => ['Gioca solo il primo in classifica: 3 tabelloni in 120 secondi.', 'Primo: S T L N E, più 3 consonanti e 1 vocale a scelta.', 'Testa Coda: prima e ultima lettera. Ruba secondi: ogni lettera errata costa 5 secondi.', 'Soluzione errata o passo: busta persa. Alla fine scegli una busta verde.']]
   };
   ROUND.express = ROUND.rapido;
-  const kind = () => /^DOUBLE/.test(H.S.phase) ? 'raddoppio' : ROUND[H.S.mode] ? H.S.mode : 'classic';
+  const kind = () => H.boards[H.S.idx]?.spareggio ? 'spareggio' : /^DOUBLE/.test(H.S.phase) ? 'raddoppio' : ROUND[H.S.mode] ? H.S.mode : 'classic';
 
   $('progress').parentElement.insertAdjacentHTML('afterbegin', '<div id="targa"></div>');
   $('vista').insertAdjacentHTML('beforebegin', '<button id="helpBtn" aria-label="Regole del round">?</button>');
