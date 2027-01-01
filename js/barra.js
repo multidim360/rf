@@ -16,7 +16,9 @@
 
   function menu(open){
     $('regia').hidden = !open; $('menuBtn').setAttribute('aria-expanded', open);
-    (open ? $('pause') : $('menuBtn')).focus({preventScroll:true});
+    // nelle partite a un dispositivo, chiuso il menu si torna ai comandi del giocatore
+    const comandi = $('giocatore');
+    (open ? $('pause') : comandi && !comandi.hidden && comandi.querySelector('button:not(:disabled)') || $('menuBtn')).focus({preventScroll:true});
   }
   $('menuBtn').onclick = () => menu($('regia').hidden);
   $('regia').addEventListener('click', e => { if (e.target.closest('button')) setTimeout(() => menu(false)); });

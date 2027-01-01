@@ -278,6 +278,7 @@ body.ingame #game #campo#campo{grid-template-columns:1fr;grid-template-areas:"ta
 #toolbar #progress:empty{display:none}
 body:has(#setup:not([hidden])) :is(#zoomIn,#zoomOut){display:none}
 
+body > #wheelview{z-index:35}
 /* tastiera esterna: pannello con il QR */
 #toolbar #kbBtn{background:#1f3a93}
 #kbqr{position:fixed;inset:0;z-index:46;background:#050b24f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:2vh;text-align:center;overflow:auto}

@@ -13,7 +13,7 @@
     <form id="tvSolve"><input type="text" id="tvAnswer" placeholder="Scrivi la soluzione" autocapitalize="characters" autocomplete="off"><button type="button" id="tvMic" aria-label="Detta la soluzione"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button><button>✅ Invia</button></form>
     <p id="tvNota"></p><button type="button" id="sceltaChiudi">✕ Chiudi</button></div>`);
 
-  let aperta = null, turno = 0, avvio = false, rec = null, disegnato = '';
+  let aperta = null, turno = 0, avvio = false, rec = null, disegnato = '', momento = '';
   const manda = (type, value = '') => { const S = H.S; act({seat:S.turn, id:players['p'+S.turn]?.id, turnId:S.turnId, type, value}); };
   const PICK = /^(PICK_CONSONANT|PICK_VOWEL|DOUBLE_PICK|ULT_LETTER|F_PICK)$/, SOLVE = /^(GUESSING|ANSWER|FINAL|DOUBLE_PLAY|ULT_SOLVE|F_PLAY)$/;
   const lettere = S => PICK.test(S.phase) || (S.phase === 'F_PLAY' && S.fname === 'Ruba secondi');
@@ -128,6 +128,14 @@
   $('sceltaChiudi').onclick = chiudi;
   addEventListener('keydown', e => { if (e.key === 'Escape') chiudi(); });
 
+  // il selettore resta sui comandi del giocatore, salvo quando è aperto un altro pannello
+  const fuoco = () => setTimeout(() => {
+    if ($('giocatore').hidden || ['help','scelta','regia','kbqr'].some(id => $(id) && !$(id).hidden)) return;
+    if (!$('giocatore').contains(document.activeElement)) $('giocatore').querySelector('button:not(:disabled)')?.focus({preventScroll:true});
+  }, 100);
+  for (const id of ['sceltaChiudi','helpClose','menuBtn']) $(id)?.addEventListener('click', fuoco);
+  addEventListener('keydown', e => { if (e.key === 'Escape') fuoco(); });
+
   const base_ = render;
   render = function(){
     base_();
@@ -143,6 +151,7 @@
         RF.net.set(`rooms/${H.code}/players`, Object.fromEntries(nomi.map((name,i) => ['p'+(i+1), {id:'tv'+(i+1), name, online:true}])));
       } else if (!avvio && Object.keys(players).length) { avvio = true; setTimeout(() => $('start').click()); }
     }
+    if (H.tv && $('wheelview').parentElement !== document.body) document.body.append($('wheelview'));
     const gioco = H.tv && !lobby && H.S.phase !== 'FINISHED';
     // nel Triplete Prenota resta sempre in vista; si attiva quando ci si può prenotare
     $('prenotaBtn').hidden = !gioco || H.S.mode !== 'triplete';
@@ -154,5 +163,8 @@
     if (cambia) dispatchEvent(new Event('resize'));
     if (!gioco) { chiudi(); return; }
     disegnaScelta();
+    // a ogni cambio di situazione il selettore torna sui comandi
+    const ora = [H.code, H.S.idx, H.S.turnId, H.S.phase, H.S.paused].join();
+    if (ora !== momento) { momento = ora; fuoco(); }
   };
 })();
