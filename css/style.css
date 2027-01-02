@@ -79,6 +79,7 @@ body.remote .editing{outline:5px dashed #35e06a}
 #home{max-width:1100px;margin:auto;text-align:center}
 .hero{padding:3vh 0}
 .hero h1{font-size:clamp(46px,9vw,130px);font-weight:800;margin:0;line-height:1;color:var(--gold);letter-spacing:.06em;text-shadow:0 5px 0 #7a5b00,0 12px 24px #000}
+.hero .numero{display:inline-block;color:var(--gold);border:2px solid var(--gold);border-radius:40px;padding:2px 16px;font-weight:800}
 .hero p{color:var(--muted);letter-spacing:.3em;text-transform:uppercase;margin:.6em 0}
 .giro{width:min(26vh,200px);aspect-ratio:1;margin:0 auto 14px;border-radius:50%;border:6px solid var(--gold);background:radial-gradient(circle,var(--bg) 0 18%,var(--gold) 19% 24%,transparent 25%),repeating-conic-gradient(#1f4fd8 0 30deg,#0d2370 30deg 60deg);animation:giro 16s linear infinite}
 @keyframes giro{to{transform:rotate(360deg)}}
@@ -89,8 +90,9 @@ body.remote .editing{outline:5px dashed #35e06a}
 .versione{position:fixed;left:8px;bottom:6px;z-index:25;font-size:12px;color:var(--muted);background:#000a;padding:2px 8px;border-radius:6px;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.giro{animation:none}}
 /* TV in 16:9 */
+html:has(body.ingame){overflow:hidden}
 body.ingame{padding:0;overflow:hidden}
-body.ingame #game{position:absolute;width:1600px;min-height:900px;padding:8px 24px;font-size:20px;transform-origin:0 0}
+body.ingame #game{position:fixed;width:1600px;min-height:900px;padding:8px 24px;font-size:20px;transform-origin:0 0}
 #game .scorebar{margin:4px 0}#game #progress{margin:0}
 #game .partial{padding:0;font-size:2em}#game .partial small{display:inline;margin-left:10px}
 #game .stage{max-width:1040px;padding:12px;margin:4px auto}
@@ -294,7 +296,7 @@ body > #wheelview{z-index:35}
 #kbCodice{background:#fff;padding:14px;border-radius:10px}#kbCodice :is(img,canvas){max-width:46vh;height:auto}
 #kbLink{overflow-wrap:anywhere;font-size:.8em}
 
-body.ingame .versione{display:none}
+body.ingame .versione,body:has(#home:not([hidden])) .versione{display:none}
 /* schermi bassi (telefono in orizzontale): i comandi del giocatore stanno tutti senza scorrere */
 @media (max-height:600px){
   #giocatore{top:34px;bottom:66px;transform:none;max-height:none;gap:3px;padding:5px}

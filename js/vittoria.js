@@ -33,6 +33,7 @@
     base_();
     const s = typeof H !== 'undefined' ? H?.S : S, el = document.getElementById('festa');
     if (s?.phase !== 'FINISHED') { chiusa = false; el?.remove(); return; }
+    if (Date.now() < (window.RFbusteFino || 0)) return;
     const ids = Object.values(s.winners || []).map(n => 'p'+n).filter(k => players?.[k]);
     if (!el && !chiusa && ids.length) crea(s, ids);
   };

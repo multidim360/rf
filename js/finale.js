@@ -1,7 +1,7 @@
 // Ultimo Round (3 giocatori), gioco finale del campione e classifica. Estende tv.js.
 (() => {
   const base_ = {act, tick, loadBoard, spinResult, render, timers, createGame};
-  const ALL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', PRIZES = [100,200,500,1000,5000,10000];
+  const ALL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', PRIZES = [100,200,500,1000,5000,10000,50000,100000,200000];
   const NAMES = ['Il tabellone','Testa Coda','Ruba secondi'];
   const shuffle = a => a.map(v => [Math.random(),v]).sort((x,y) => x[0]-y[0]).map(x => x[1]);
   const phraseNow = () => H.boards[H.S.idx].phrase;
@@ -184,7 +184,7 @@
       const ring = (cx,cy,r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}" stroke="#fff" stroke-width="6"/><circle cx="${cx}" cy="${cy}" r="${r-10}" fill="none" stroke="#fff" stroke-width="3"/>`;
       out += `<path d="M${x-30},${y}L${x+30},${y}L${bx+17},${by}L${bx-17},${by}Z" fill="${c}" stroke="#fff" stroke-width="4"/>`
         + ring(x+9,y-50,58) + `<rect x="${x-26}" y="${y-88}" width="70" height="32" rx="3" fill="#c9a460" stroke="#6b5322"/>`
-        + `<text x="${x+9}" y="${y-66}" text-anchor="middle" font-size="18" font-weight="800" fill="#231a08">${S.shown[i] || ''}</text>`
+        + `<text x="${x+9}" y="${y-66}" text-anchor="middle" font-size="${S.shown[i] >= 100000 ? 15 : 18}" font-weight="800" fill="#231a08">${S.shown[i] || ''}</text>`
         + ring(x,y,52) + `<circle cx="${x}" cy="${y}" r="30" fill="${c}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+13}" text-anchor="middle" font-size="38" font-weight="800" fill="#050816">${i+1}</text>`;
     });
     return `<svg viewBox="50 0 500 340" role="img" aria-label="Buste della finale">${out}</svg>`;

@@ -6,7 +6,7 @@
     ['rank','🏆','Classifica dei campioni','I migliori di sempre'],
     ['admin','🛠️','Crea tabelloni','Area admin']];
   $('setup').insertAdjacentHTML('beforebegin', `<section id="home">
-    <div class="hero"><div class="giro" aria-hidden="true"></div><h1>LA RUOTA</h1><p>Gira, indovina, vinci</p></div>
+    <div class="hero"><div class="giro" aria-hidden="true"></div><h1>LA RUOTA</h1><p>Gira, indovina, vinci</p><small class="numero">Versione 7.0</small></div>
     <nav class="menu">${tiles.map(([id,icon,name,info]) => `<button id="go-${id}"><span>${icon}</span><b>${name}</b><small>${info}</small></button>`).join('')}</nav>
     <div id="homeRank"></div></section>`);
   const openSetup = () => { $('home').hidden = true; $('setup').hidden = false; };

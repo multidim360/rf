@@ -17,6 +17,8 @@
     const bh = innerHeight*.605, board = $('board');
     game.style.minHeight = '0';
     game.style.width = '1600px';
+    // misura sempre nelle stesse condizioni: con l'altezza del giro prima l'arrotondamento fa tremolare lo schermo
+    game.style.setProperty('--bh', '600px');
     const resto = game.offsetHeight - board.offsetHeight + 12;
     // a destra resta libero lo spazio dei comandi giocatore (tutto sullo stesso dispositivo)
     const pannello = $('giocatore'), largo = innerWidth - (pannello && !pannello.hidden ? pannello.offsetWidth+16 : 0);

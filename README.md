@@ -1,6 +1,6 @@
 # La Ruota
 
-Versione 6.2
+Versione 7.0
 
 ## Indirizzi
 - Gioco (TV): https://multidim360.github.io/rf/
@@ -49,5 +49,5 @@ Nelle partite tutto con un dispositivo: Menu partita > TastieraEsterna, inquadra
 - Triplete: senza ruota, una lettera alla volta, 1000 a tabellone; chi li vince tutti e tre arriva a 5000. Il terzo è Superfast: per 30 secondi le lettere lampeggiano e spariscono.
 - Nel generatore di partite (admin > Partite) si scelgono anche Ultimo Round e Finale.
 - Ultimo Round: un giro, lettere +1000, 10 secondi per risolvere.
-- Finale del campione: 3 tabelloni in 120 secondi, buste verdi, classifica.
+- Finale del campione: 3 tabelloni in 120 secondi, buste verdi, classifica. Premi (3 estratti a sorte): 100, 200, 500, 1.000, 5.000, 10.000, 50.000, 100.000, 200.000.
 - Tabelloni nuovi: da `?admin`, "Salva online".

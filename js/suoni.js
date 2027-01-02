@@ -41,6 +41,7 @@
     // finale: l'esito del tabellone sta nei risultati
     const nuovo = (S.results || []).find((r,i) => r && !a.results[i]);
     if (S.phase === 'FINISHED') return 'vittoria';
+    if (S.phase === 'F_ENV' && S.open >= 0) return 'speciale';
     if (/bancarotta/i.test(m) && !/Attivi|Attivata|è bancarotta/i.test(m)) return 'bancarotta';
     if (/^PASSA|^Passo|\spassa\./.test(m)) return 'passa';
     if (nuovo) return nuovo === 'v' ? 'indovinata' : 'errata';
@@ -58,6 +59,7 @@
   $('audioBtn').onclick = () => { muto = !muto; localStorage.setItem('rfmuto', muto ? '1' : '0'); etichetta(); if (muto) { ctx?.suspend(); tensione(false); } else { audio(); render(); } };
   etichetta();
 
+  window.RFsuono = nome => SUONI[nome]?.();
   const base_ = render;
   render = function(){
     base_();
@@ -65,7 +67,8 @@
     const S = H.S;
     if (prima && prima.turnId !== S.turnId) {
       const s = S.phase === 'SPINNING' ? 'ruota' : evento(prima, S);
-      if (s) SUONI[s]();
+      if (s === 'vittoria') setTimeout(SUONI.vittoria, Math.max(0, (window.RFbusteFino || 0) - Date.now()));
+      else if (s) SUONI[s]();
     }
     prima = {turnId:S.turnId, phase:S.phase, wrong:S.wrong.length, jolly:!!S.jollyTaken, results:[...(S.results || ['','',''])]};
     tensione(S.mode === 'finale' && !S.paused && S.phase !== 'FINISHED');
